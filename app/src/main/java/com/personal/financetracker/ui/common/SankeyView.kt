@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Typeface
+import androidx.core.content.res.ResourcesCompat
 import android.util.AttributeSet
 import android.view.View
 import com.personal.financetracker.R
@@ -46,11 +46,14 @@ class SankeyView @JvmOverloads constructor(
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.color(R.color.text_primary)
         textSize = dp(12f)
-        typeface = Typeface.DEFAULT_BOLD
+        typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+        fontFeatureSettings = "tnum"
     }
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.color(R.color.text_secondary)
         textSize = dp(11f)
+        typeface = ResourcesCompat.getFont(context, R.font.inter_medium)
+        fontFeatureSettings = "tnum"
     }
     private val path = Path()
     private val rect = RectF()

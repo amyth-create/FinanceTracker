@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="screen_padding">20dp</dimen>
-    <dimen name="card_radius">20dp</dimen>
+    <!-- Radii step down with nesting: card 24 > inner 14 > tile 12; controls are pills. -->
+    <dimen name="card_radius">24dp</dimen>
+    <dimen name="inner_radius">14dp</dimen>
+    <dimen name="tile_radius">12dp</dimen>
     <dimen name="card_padding">18dp</dimen>
+    <dimen name="cell_padding_h">16dp</dimen>
+    <dimen name="cell_padding_v">14dp</dimen>
     <dimen name="section_gap">24dp</dimen>
     <dimen name="row_gap">12dp</dimen>
     <dimen name="icon_tile">42dp</dimen>
+    <dimen name="hairline">1dp</dimen>
 </resources>

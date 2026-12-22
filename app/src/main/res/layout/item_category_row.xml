@@ -29,7 +29,7 @@
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
             <TextView android:id="@+id/tv_delta" style="@style/Text.Muted"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textStyle="bold"/>
+                android:fontFamily="@font/inter_semibold"/>
         </LinearLayout>
     </LinearLayout>
 

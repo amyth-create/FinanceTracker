@@ -56,7 +56,7 @@
                 android:paddingHorizontal="@dimen/screen_padding" android:paddingBottom="96dp" android:clipToPadding="false" android:layoutAnimation="@anim/layout_rise"/>
             <LinearLayout android:id="@+id/empty_state" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:orientation="vertical" android:gravity="center" android:visibility="gone">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📋" android:textSize="44sp" android:layout_marginBottom="10dp"/>
+                <ImageView style="@style/EmptyIcon" android:src="@drawable/ic_list"/>
                 <TextView android:id="@+id/tv_empty_title" style="@style/Text.Body" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/no_transactions" android:textColor="@color/text_secondary"/>
                 <TextView android:id="@+id/tv_empty_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -68,6 +68,5 @@
     <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/fab_add"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="bottom|end" android:layout_margin="20dp"
-        android:src="@drawable/ic_add" app:backgroundTint="@color/accent" app:tint="@color/on_accent"
-        app:elevation="8dp" android:contentDescription="@string/add_transaction"/>
+        android:src="@drawable/ic_add" android:contentDescription="@string/add_transaction"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

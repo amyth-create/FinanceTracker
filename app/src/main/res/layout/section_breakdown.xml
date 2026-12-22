@@ -69,7 +69,7 @@
             android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="10dp"/>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp" android:layout_gravity="center">
-            <View android:layout_width="10dp" android:layout_height="3dp" android:background="@color/accent"/>
+            <View android:layout_width="10dp" android:layout_height="3dp" android:background="@color/accent_ink"/>
             <TextView android:id="@+id/tv_pace_legend_a" style="@style/Text.Muted"
                 android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="14dp"/>
             <View android:layout_width="10dp" android:layout_height="3dp" android:background="@color/series_prev"/>

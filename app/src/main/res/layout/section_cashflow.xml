@@ -14,7 +14,7 @@
             android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
             <TextView android:id="@+id/tv_savings" style="@style/Text.Caption"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:background="@drawable/pill_accent_soft" android:textColor="@color/accent" android:textStyle="bold"
+                android:background="@drawable/pill_accent_soft" android:textColor="@color/accent_ink" android:fontFamily="@font/inter_semibold"
                 android:paddingHorizontal="10dp" android:paddingVertical="5dp"/>
             <TextView android:id="@+id/tv_net_delta" style="@style/Text.Caption"
                 android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"/>

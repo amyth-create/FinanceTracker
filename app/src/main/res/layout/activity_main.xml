@@ -22,8 +22,11 @@
         android:background="@drawable/bottom_nav_bg"
         app:elevation="0dp"
         app:labelVisibilityMode="labeled"
-        app:itemIconTint="@color/nav_item_color"
+        app:itemIconTint="@color/nav_icon_color"
         app:itemTextColor="@color/nav_item_color"
-        app:itemRippleColor="@color/accent_dim"
+        app:itemRippleColor="@color/transparent"
+        app:itemActiveIndicatorStyle="@style/NavIndicator"
+        app:itemTextAppearanceActive="@style/NavLabel.Active"
+        app:itemTextAppearanceInactive="@style/NavLabel"
         app:menu="@menu/bottom_nav_menu"/>
 </LinearLayout>

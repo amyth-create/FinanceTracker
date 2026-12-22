@@ -8,9 +8,10 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
 import com.personal.financetracker.R
 
-/** A pill-style segmented control with a sliding selection indicator: [ Spending | Income | Cash flow ]. */
+/** A pill-style segmented control with a sliding ink indicator: [ Spending | Income | Cash flow ]. */
 class SegmentedControl @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
@@ -46,7 +47,8 @@ class SegmentedControl @JvmOverloads constructor(
                 text = label
                 gravity = Gravity.CENTER
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                letterSpacing = 0.01f
                 layoutParams = LinearLayout.LayoutParams(0, dpInt(36), 1f)
                 setOnClickListener { select(i, notify = true) }
             }
@@ -73,7 +75,7 @@ class SegmentedControl @JvmOverloads constructor(
         selectedIndex = index
         if (items.isEmpty()) return
         items.forEachIndexed { i, tv ->
-            tv.setTextColor(context.color(if (i == index) R.color.text_primary else R.color.text_secondary))
+            tv.setTextColor(context.color(if (i == index) R.color.on_ink else R.color.text_secondary))
         }
         if (width > 0) moveIndicator(animated = changed && laidOut)
         if (notify) onSelected?.invoke(index)

@@ -1,51 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LIGHT palette ("Paper"). The dark palette lives in values-night/colors.xml with the same names. -->
+<!-- LIGHT palette. The dark palette lives in values-night/colors.xml with the same names.
+     Source of truth for the values and the usage rules: /DESIGN.md. Mirror: /design/prototype/tokens.css. -->
 <resources>
-    <!-- Surfaces -->
-    <color name="bg">#F4F5FB</color>
+    <!-- Surfaces (warm, green-tinted neutrals; one grey family) -->
+    <color name="bg">#F5F6F1</color>
     <color name="bg_card">#FFFFFF</color>
-    <color name="bg_elevated">#EEF0F9</color>
-    <color name="bg_hover">#E2E5F4</color>
+    <color name="bg_elevated">#E9ECE5</color>
+    <color name="bg_hover">#DDE1D8</color>
 
-    <!-- Brand accent (indigo) -->
-    <color name="accent">#5B4BE0</color>
-    <color name="accent_dark">#3F32B8</color>
-    <color name="accent_dim">#1F5B4BE0</color>
-    <color name="accent_soft">#335B4BE0</color>
-    <color name="on_accent">#FFFFFF</color>
+    <!-- Accent (lime). Fill only: never text or a thin line on a light surface. -->
+    <color name="accent">#9FE870</color>
+    <color name="on_accent">#163300</color>
+    <!-- The accent as readable text / line / icon on bg and bg_card. -->
+    <color name="accent_ink">#163300</color>
+    <color name="accent_dark">#163300</color>
+    <color name="accent_dim">#E2F6D5</color>
+
+    <!-- Ink: the neutral "selected" fill (segmented control, current bar in a chart). -->
+    <color name="ink">#0E0F0C</color>
+    <color name="on_ink">#FFFFFF</color>
 
     <!-- Semantic -->
-    <color name="income">#0F9F6E</color>
-    <color name="income_dim">#1F0F9F6E</color>
-    <color name="expense">#E0405A</color>
-    <color name="expense_dim">#1FE0405A</color>
-    <color name="warning">#D98A06</color>
-    <color name="warning_dim">#1FD98A06</color>
-    <color name="info">#0284C7</color>
+    <color name="income">#0B6E38</color>
+    <color name="income_dim">#1F0B6E38</color>
+    <color name="expense">#C62F35</color>
+    <color name="expense_dim">#1FC62F35</color>
+    <color name="warning">#8A6100</color>
+    <color name="warning_dim">#1F8A6100</color>
+    <color name="info">#0B6E99</color>
 
     <!-- Text -->
-    <color name="text_primary">#14162A</color>
-    <color name="text_secondary">#5C6180</color>
-    <color name="text_muted">#8B90AD</color>
-    <color name="text_faint">#C5C8DA</color>
+    <color name="text_primary">#0E0F0C</color>
+    <color name="text_secondary">#454745</color>
+    <color name="text_muted">#686A67</color>
+    <color name="text_faint">#C3C6BF</color>
 
-    <!-- Lines -->
-    <color name="border">#E6E8F1</color>
-    <color name="border_light">#D6D9E8</color>
-    <color name="grid">#ECEEF6</color>
-
-    <!-- Hero card (always the indigo gradient, in both modes) -->
-    <color name="hero_start">#7B6CFF</color>
-    <color name="hero_mid">#5646E0</color>
-    <color name="hero_end">#2B2470</color>
-    <color name="on_hero">#FFFFFF</color>
-    <color name="on_hero_muted">#DAD6FF</color>
-    <color name="hero_inner">#26000000</color>
+    <!-- Lines (translucent ink, so they sit on any surface) -->
+    <color name="border">#1F0E0F0C</color>
+    <color name="border_light">#330E0F0C</color>
+    <color name="grid">#140E0F0C</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
 
     <!-- Chart series -->
-    <color name="series_prev">#B4B8CF</color>
+    <color name="series_prev">#B4B8AE</color>
+    <color name="series_rest">#C3C6BF</color>
 </resources>

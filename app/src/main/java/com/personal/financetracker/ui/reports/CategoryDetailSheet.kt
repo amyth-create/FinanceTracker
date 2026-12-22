@@ -74,7 +74,7 @@ class CategoryDetailSheet : BottomSheetDialogFragment() {
         ChartStyle.bar(b.chartHistory).apply { axisLeft.isEnabled = false }
         val set = BarDataSet(d.history.mapIndexed { i, (_, v) -> BarEntry(i.toFloat(), v.toFloat()) }, "").apply {
             colors = d.history.indices.map { if (it == d.history.lastIndex) accent else accent.withAlpha(90) }
-            valueTextColor = ctx.color(R.color.text_secondary); valueTextSize = 9f
+            valueTextColor = ctx.color(R.color.text_secondary); valueTextSize = 9f; valueTypeface = ChartStyle.face(ctx)
             valueFormatter = ChartStyle.compactCurrency
             isHighlightEnabled = false
         }

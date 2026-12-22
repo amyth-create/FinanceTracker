@@ -19,7 +19,7 @@ class RatioBarView @JvmOverloads constructor(
         set(v) { field = v.coerceIn(0f, 1f); animator?.cancel(); invalidate() }
     var ghostFraction: Float = 0f
         set(v) { field = v.coerceIn(0f, 1f); invalidate() }
-    var barColor: Int = context.color(R.color.accent)
+    var barColor: Int = context.color(R.color.ink)
         set(v) { field = v; invalidate() }
     var trackColor: Int = context.color(R.color.bg_elevated)
         set(v) { field = v; invalidate() }

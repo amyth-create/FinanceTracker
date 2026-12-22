@@ -71,7 +71,7 @@ class PlannedAdapter(
         b.tvAmount.setTextColor(ctx.color(if (isIncome) R.color.income else R.color.text_primary))
 
         b.btnCheck.setImageResource(if (p.isDone) R.drawable.ic_check_circle else R.drawable.ic_circle)
-        ImageViewCompat.setImageTintList(b.btnCheck, ColorStateList.valueOf(ctx.color(if (p.isDone) R.color.accent else R.color.text_muted)))
+        ImageViewCompat.setImageTintList(b.btnCheck, ColorStateList.valueOf(ctx.color(if (p.isDone) R.color.accent_ink else R.color.text_muted)))
         b.root.alpha = if (p.isDone) 0.55f else 1f
         b.tvTitle.paintFlags = if (p.isDone) b.tvTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         else b.tvTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()

@@ -1,0 +1,21 @@
+/* Finance Tracker design tokens. Mirror of app/src/main/res/values{,-night}/colors.xml.
+   Change a value here AND there; names map 1:1 (--text-primary <-> @color/text_primary).
+   Translucent values are rgba() here and #AARRGGBB in Android. */
+:root, .light {
+  --bg:#F5F6F1; --bg-card:#FFFFFF; --bg-elevated:#E9ECE5; --bg-hover:#DDE1D8;
+  --accent:#9FE870; --on-accent:#163300; --accent-ink:#163300; --accent-dim:#E2F6D5;
+  --ink:#0E0F0C; --on-ink:#FFFFFF;
+  --income:#0B6E38; --income-dim:rgba(11,110,56,0.12); --expense:#C62F35; --expense-dim:rgba(198,47,53,0.12);
+  --warning:#8A6100; --info:#0B6E99;
+  --text-primary:#0E0F0C; --text-secondary:#454745; --text-muted:#686A67; --text-faint:#C3C6BF;
+  --border:rgba(14,15,12,0.12); --border-light:rgba(14,15,12,0.20); --grid:rgba(14,15,12,0.08); --series-prev:#B4B8AE;
+}
+.dark {
+  --bg:#0E0F0C; --bg-card:#181A16; --bg-elevated:#23261F; --bg-hover:#2E3229;
+  --accent:#9FE870; --on-accent:#163300; --accent-ink:#9FE870; --accent-dim:#293A1E;
+  --ink:#F1F2EC; --on-ink:#0E0F0C;
+  --income:#9FE870; --income-dim:rgba(159,232,112,0.15); --expense:#FF8A84; --expense-dim:rgba(255,138,132,0.15);
+  --warning:#FFD11A; --info:#7CCDF2;
+  --text-primary:#F1F2EC; --text-secondary:#B7BAB1; --text-muted:#8E9188; --text-faint:#4A4D45;
+  --border:rgba(255,255,255,0.09); --border-light:rgba(255,255,255,0.15); --grid:rgba(255,255,255,0.06); --series-prev:#555950;
+}

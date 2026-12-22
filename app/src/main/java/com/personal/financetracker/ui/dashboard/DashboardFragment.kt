@@ -53,8 +53,6 @@ class DashboardFragment : Fragment() {
         binding.tvSeeAll.setOnClickListener { (activity as? MainActivity)?.selectTab(R.id.transactions) }
         binding.tvSeeReports.setOnClickListener { (activity as? MainActivity)?.selectTab(R.id.reports) }
         binding.tvSeePlanned.setOnClickListener { (activity as? MainActivity)?.selectTab(R.id.planned) }
-        binding.barHero.trackColor = 0x33FFFFFF
-        binding.barHero.barColor = 0xFFFFFFFF.toInt()
         binding.periodPicker.onPrevious = { viewModel.previous() }
         binding.periodPicker.onNext = { viewModel.next() }
 
@@ -71,6 +69,8 @@ class DashboardFragment : Fragment() {
         binding.tvHeroIncome.countTo(s.income) { Formatters.formatAmount(it) }
         binding.tvHeroExpense.countTo(s.expense) { Formatters.formatAmount(it) }
         binding.tvBalance.countTo(d.balance) { Formatters.formatAmount(it) }
+        // Ink while spending is within income; red only once it is over.
+        binding.barHero.barColor = ctx.color(if (s.expense > s.income && s.expense > 0) R.color.expense else R.color.ink)
         binding.barHero.animateTo(if (s.income > 0) (s.expense / s.income).toFloat() else if (s.expense > 0) 1f else 0f)
         binding.tvHeroSub.text = when {
             s.income <= 0 && s.expense <= 0 -> "Nothing recorded yet this ${d.period.noun}"

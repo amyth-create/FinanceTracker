@@ -26,7 +26,7 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 - **Planned** — plan a future payment and **tick it off when paid**; that logs a real transaction dated today. Upcoming and done sections, relative due dates ("Tomorrow", "In 5 days", "Overdue"), swipe to delete with undo.
 - **Reminders** — a notification on the morning of a planned payment's date (survives reboots).
 - **Settings** — manage categories (emoji, name and a **colour palette**), export/import CSV, and app info.
-- **Light & dark themes** — follows the system setting. Indigo accent, emerald income, coral spending; "Paper" light palette and "Midnight" dark palette.
+- **Light & dark themes** — follows the system setting. Warm paper canvas, near-black ink and a single lime accent; green and red are reserved for money in/out. The full system is documented in [`DESIGN.md`](DESIGN.md).
 - **Motion** — fade-through screen transitions, a sliding tab indicator, amounts that count up, bars and the Sankey that sweep in, staggered rows and list entrances. Everything respects the system animation-scale setting.
 - **Offline-first** — everything is stored locally in `finance_tracker.db`; no internet permission, no ads, no tracking.
 
@@ -52,6 +52,8 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 ## How to use the app
 
 The app has four tabs along the bottom: **Home**, **Activity**, **Reports** and **Planned**. The **+** button on Home and Activity adds a transaction; the gear on Home opens Settings. Everything below shows the dark theme unless noted; the app follows your phone's light/dark setting automatically.
+
+> **Note (redesign branch):** the screenshots in this guide were taken before the redesign and still show the old indigo look. Layout and features are unchanged; for the new look see [`design/prototype/preview.png`](design/prototype/preview.png).
 
 ### 1. Home — the month at a glance
 
@@ -166,7 +168,7 @@ Reports are built around a period and a comparison. Pick the **period** with ‹
 |:--:|:--:|:--:|
 | <img src="docs/screenshots/light_home.png" width="200"> | <img src="docs/screenshots/light_reports.png" width="200"> | <img src="docs/screenshots/light_cashflow.png" width="200"> |
 
-The app follows the system theme: "Paper" in light mode and "Midnight" in dark mode.
+The app follows the system theme; both palettes use the same token names (see [`DESIGN.md`](DESIGN.md)).
 
 ---
 
@@ -231,7 +233,7 @@ Out of the box this renders amounts as Euros (€). Change the `Locale` to suit 
 
 **Default categories.** Edit `defaultExpenseCategories` and `defaultIncomeCategories` in `data/Category.kt`. They are seeded when the database is first created, so to re-seed wipe app data or uninstall and reinstall.
 
-**Theme & colours.** The light palette lives in `res/values/colors.xml` and the dark palette in `res/values-night/colors.xml` (same names, so every screen adapts automatically). Typography and component styles are in `res/values/themes.xml`. Animation timings live in `ui/common/Anim.kt`.
+**Theme & colours.** The light palette lives in `res/values/colors.xml` and the dark palette in `res/values-night/colors.xml` (same names, so every screen adapts automatically). Typography and component styles are in `res/values/themes.xml`, fonts in `res/font/`. Animation timings live in `ui/common/Anim.kt`. The rules for using them (what the accent is for, which text style goes where, what not to reintroduce) are in [`DESIGN.md`](DESIGN.md), with an HTML reference in `design/prototype/`.
 
 ---
 
@@ -254,7 +256,8 @@ PRs and ideas welcome.
 - Built by Amyth, with Google Gemini as a coding assistant; v2 redesign with Claude
 - Report design informed by how Monarch Money, Copilot Money and YNAB present spending, cash flow and comparisons
 - Charts by [MPAndroidChart](https://github.com/PhilJay/MPAndroidChart)
-- Icons from Material Symbols
+- Design system built with [open-design](https://github.com/nexu-io/open-design) (its `redesign-skill`, craft rules and Wise-derived fintech package)
+- Icons from [Phosphor](https://phosphoricons.com) (MIT); typefaces Inter and Bricolage Grotesque (SIL OFL), licences in `docs/licenses/`
 
 ---
 

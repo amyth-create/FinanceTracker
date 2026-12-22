@@ -125,7 +125,6 @@ class ReportsFragment : Fragment() {
         val s = d.summary; val c = d.compareSummary
         val total = if (isExpense) s.expense else s.income
         val cmpTotal = if (isExpense) c.expense else c.income
-        val accent = requireContext().color(if (isExpense) R.color.expense else R.color.income)
 
         bd.tvTotalLabel.text = getString(if (isExpense) R.string.total_spent else R.string.total_income)
         bd.tvTotal.countTo(total) { Formatters.formatAmount(it) }
@@ -149,7 +148,7 @@ class ReportsFragment : Fragment() {
         bindStat(bd.statPerTx, Formatters.formatAmount(if (isExpense) s.avgExpensePerTx else s.avgIncomePerTx), getString(R.string.per_transaction))
         bindStat(bd.statCount, (if (isExpense) s.expenseCount else s.incomeCount).toString(), getString(R.string.transactions_label))
 
-        renderTrend(d, type, accent)
+        renderTrend(d, type)
         renderCategories(if (isExpense) d.spendingCats else d.incomeCats, type, isExpense)
 
         bd.cardPace.visible(isExpense && d.paceCurrent.isNotEmpty())
@@ -172,7 +171,7 @@ class ReportsFragment : Fragment() {
 
     // ---------- Trend ----------
 
-    private fun renderTrend(d: ReportData, type: String, accent: Int) {
+    private fun renderTrend(d: ReportData, type: String) {
         val isExpense = type == TYPE_EXPENSE
         val pts = d.trend
         val avg = if (isExpense) d.avgExpenseBefore else d.avgIncomeBefore
@@ -181,11 +180,14 @@ class ReportsFragment : Fragment() {
         bd.tvTrendAvg.visible(avg != null)
 
         val entries = pts.mapIndexed { i, p -> BarEntry(i.toFloat(), (if (isExpense) p.expense else p.income).toFloat()) }
-        val colors = pts.mapIndexed { i, _ -> if (i == pts.lastIndex) accent else accent.withAlpha(90) }
+        // Neutral bars with the current period in ink: red/green is reserved for deltas, not for volume.
+        val ink = requireContext().color(R.color.ink); val rest = requireContext().color(R.color.series_rest)
+        val colors = pts.mapIndexed { i, _ -> if (i == pts.lastIndex) ink else rest }
         val set = BarDataSet(entries, "").apply {
             this.colors = colors
             valueTextColor = requireContext().color(R.color.text_secondary)
             valueTextSize = 9f
+            valueTypeface = ChartStyle.face(requireContext())
             valueFormatter = ChartStyle.compactCurrency
             highLightAlpha = 40
         }
@@ -251,11 +253,11 @@ class ReportsFragment : Fragment() {
         val cur = d.paceCurrent.mapIndexed { i, v -> Entry((i + 1).toFloat(), v.toFloat()) }
         val cmp = d.paceCompare.mapIndexed { i, v -> Entry((i + 1).toFloat(), v.toFloat()) }
         val setCur = LineDataSet(cur, "cur").apply {
-            color = ctx.color(R.color.accent); lineWidth = 2.5f
+            color = ctx.color(R.color.accent_ink); lineWidth = 2.5f
             setDrawCircles(false); setDrawValues(false)
-            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 35
+            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 60
             mode = LineDataSet.Mode.LINEAR
-            highLightColor = ctx.color(R.color.accent); setDrawHorizontalHighlightIndicator(false)
+            highLightColor = ctx.color(R.color.accent_ink); setDrawHorizontalHighlightIndicator(false)
         }
         val setCmp = LineDataSet(cmp, "cmp").apply {
             color = ctx.color(R.color.series_prev); lineWidth = 1.5f
@@ -296,8 +298,8 @@ class ReportsFragment : Fragment() {
         val entries = d.weekdays.mapIndexed { i, w -> BarEntry(i.toFloat(), w.average.toFloat()) }
         val maxI = d.weekdays.indices.maxByOrNull { d.weekdays[it].average } ?: -1
         val set = BarDataSet(entries, "").apply {
-            colors = d.weekdays.indices.map { if (it == maxI) ctx.color(R.color.warning) else ctx.color(R.color.warning).withAlpha(90) }
-            valueTextColor = ctx.color(R.color.text_secondary); valueTextSize = 9f
+            colors = d.weekdays.indices.map { ctx.color(if (it == maxI) R.color.ink else R.color.series_rest) }
+            valueTextColor = ctx.color(R.color.text_secondary); valueTextSize = 9f; valueTypeface = ChartStyle.face(ctx)
             valueFormatter = ChartStyle.compactCurrency
             isHighlightEnabled = false
         }
@@ -351,15 +353,15 @@ class ReportsFragment : Fragment() {
             else -> "Overspent by ${Formatters.formatPctPlain(-rate)}"
         }
         val good = rate != null && rate >= 0
-        cf.tvSavings.setTextColor(ctx.color(if (good) R.color.accent else R.color.expense))
+        cf.tvSavings.setTextColor(ctx.color(if (good) R.color.accent_ink else R.color.expense))
         cf.tvSavings.backgroundTintList = android.content.res.ColorStateList.valueOf(
             ctx.color(if (good) R.color.accent_dim else R.color.expense_dim)
         )
         val netDiff = s.net - c.net
         cf.tvNetDelta.text = if (c.txCount == 0) "" else "${Formatters.formatSigned(netDiff)} vs ${d.comparePeriod.mediumLabel}"
         cf.tvNetDelta.applyDeltaColor(netDiff, higherIsGood = true)
-        cf.barFlow.barColor = ctx.color(if (s.expense <= s.income) R.color.expense else R.color.expense)
-        cf.barFlow.trackColor = ctx.color(R.color.income_dim)
+        cf.barFlow.barColor = ctx.color(if (s.expense <= s.income) R.color.ink else R.color.expense)
+        cf.barFlow.trackColor = ctx.color(R.color.bg_elevated)
         cf.barFlow.animateTo(if (s.income > 0) (s.expense / s.income).toFloat() else if (s.expense > 0) 1f else 0f)
         cf.tvFlowIncome.text = Formatters.formatAmount(s.income)
         cf.tvFlowExpense.text = Formatters.formatAmount(s.expense)
@@ -417,11 +419,11 @@ class ReportsFragment : Fragment() {
         if (pts.isEmpty()) { cf.chartBalance.data = null; cf.chartBalance.invalidate(); return }
         val entries = pts.mapIndexed { i, (_, v) -> Entry(i.toFloat(), v.toFloat()) }
         val set = LineDataSet(entries, "").apply {
-            color = ctx.color(R.color.accent); lineWidth = 2f
+            color = ctx.color(R.color.accent_ink); lineWidth = 2f
             setDrawCircles(false); setDrawValues(false)
-            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 35
+            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 60
             mode = LineDataSet.Mode.CUBIC_BEZIER
-            highLightColor = ctx.color(R.color.accent); setDrawHorizontalHighlightIndicator(false)
+            highLightColor = ctx.color(R.color.accent_ink); setDrawHorizontalHighlightIndicator(false)
         }
         val min = entries.minOf { it.y }
         cf.chartBalance.apply {

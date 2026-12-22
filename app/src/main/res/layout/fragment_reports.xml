@@ -22,7 +22,7 @@
                 android:background="@drawable/pill_bg" android:paddingStart="12dp" android:paddingEnd="8dp">
                 <TextView android:id="@+id/tv_compare" style="@style/Text.Caption"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="vs previous month" android:textColor="@color/text_primary" android:textStyle="bold"/>
+                    android:text="vs previous month" android:textColor="@color/text_primary" android:fontFamily="@font/inter_semibold"/>
                 <ImageView android:layout_width="16dp" android:layout_height="16dp"
                     android:src="@drawable/ic_chevron_down" android:alpha="0.6" android:contentDescription="@null"/>
             </LinearLayout>
@@ -43,8 +43,7 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:gravity="center" android:paddingVertical="56dp"
             android:visibility="gone">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="📊" android:textSize="44sp" android:layout_marginBottom="12dp"/>
+            <ImageView style="@style/EmptyIcon" android:src="@drawable/ic_chart"/>
             <TextView style="@style/Text.Body" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/no_data_period" android:textColor="@color/text_secondary"/>
         </LinearLayout>

@@ -16,6 +16,8 @@
     <string name="undo">Undo</string>
     <string name="see_all">See all</string>
     <string name="income">Income</string>
+    <string name="spent">Spent</string>
+    <string name="spending_change">Spending change</string>
     <string name="expense">Expense</string>
     <string name="expenses">Expenses</string>
     <string name="spending">Spending</string>
