@@ -82,7 +82,7 @@ class DashboardFragment : Fragment() {
         // Insight tiles
         binding.tvDaily.countTo(s.avgExpensePerDay) { Formatters.formatAmount(it) }
         binding.tvProjected.countTo(s.projectedExpense) { Formatters.formatAmount(it) }
-        binding.tvProjectedSub.text = if (d.period.isCurrent()) "month-end spend at this pace" else "total spent"
+        binding.tvProjectedSub.text = if (d.period.isCurrent()) "at this pace" else "total spent"
         val pct = Analytics.pctChange(s.expense, d.previous.expense)
         if (pct != null) {
             binding.tvVs.text = Formatters.formatPct(pct)

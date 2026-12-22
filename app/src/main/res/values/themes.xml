@@ -23,9 +23,10 @@
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/light_system_bars</item>
 
-        <!-- Inter everywhere by default; the display face is opted into per style. -->
+        <!-- Inter everywhere by default; the display face is opted into per style.
+             Only android:fontFamily here: AppCompat prefers the app-namespace fontFamily, so setting that
+             on the theme would override every Text.* style below. -->
         <item name="android:fontFamily">@font/inter_medium</item>
-        <item name="fontFamily">@font/inter_medium</item>
 
         <item name="alertDialogTheme">@style/FinanceDialog</item>
         <item name="android:alertDialogTheme">@style/FinanceDialog</item>
@@ -47,7 +48,6 @@
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:fontFamily">@font/inter_medium</item>
-        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:windowTitleStyle">@style/FinanceDialogTitle</item>
         <item name="buttonBarPositiveButtonStyle">@style/FinanceDialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/FinanceDialogButton</item>
@@ -297,8 +297,6 @@
         <item name="checkedIconVisible">false</item>
         <item name="chipMinHeight">36dp</item>
         <item name="chipCornerRadius">18dp</item>
-        <item name="chipStartPadding">8dp</item>
-        <item name="chipEndPadding">8dp</item>
     </style>
     <style name="ChipText" parent="TextAppearance.MaterialComponents.Chip">
         <item name="android:textSize">13sp</item>

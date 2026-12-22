@@ -12,13 +12,11 @@
         <TextView android:id="@+id/tv_total" style="@style/Text.Hero"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:text="@string/empty_amount"/>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
-            <TextView android:id="@+id/tv_delta" style="@style/Text.BodyBold"
-                android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp"/>
-            <TextView android:id="@+id/tv_delta_sub" style="@style/Text.Caption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"/>
-        </LinearLayout>
+        <!-- Stacked, so a long comparison label wraps under the delta instead of beside it -->
+        <TextView android:id="@+id/tv_delta" style="@style/Text.BodyBold"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:layout_marginTop="8dp"/>
+        <TextView android:id="@+id/tv_delta_sub" style="@style/Text.Caption"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"/>
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/border" android:layout_marginVertical="14dp"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <include android:id="@+id/stat_per_day" layout="@layout/item_stat_tile"/>

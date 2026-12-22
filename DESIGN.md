@@ -17,6 +17,8 @@ by its `craft/` rules (`color`, `typography`, `anti-ai-slop`, `state-coverage`).
 | Radii, spacing | `app/src/main/res/values/dimens.xml` |
 | Fonts | `app/src/main/res/font/` |
 | Visual reference (HTML, light + dark) | `design/prototype/index.html`, `design/prototype/tokens.css` |
+| Real renders of the app, no emulator | `./gradlew testDebugUnitTest --tests '*ScreenshotTest*'` → `app/build/screenshots/` |
+| Latest renders | `docs/screenshots/redesign_light.png`, `docs/screenshots/redesign_dark.png` |
 
 ## 1. Visual theme & atmosphere
 
@@ -89,6 +91,8 @@ Two typefaces, both bundled (subset to Latin + symbols, ~335 KB total).
 - `fontFeatureSettings="tnum"` is on every `Text.*` style, so amounts align in columns and do
   not jitter while counting up.
 - Sentence case everywhere except overlines.
+- Set fonts with `android:fontFamily` only (styles and inline). AppCompat prefers the
+  app-namespace `fontFamily`, so putting that on the theme silently overrides every text style.
 
 ## 4. Components
 
@@ -134,7 +138,8 @@ numbers count up, bars sweep, lists stagger in. Everything uses `ValueAnimator` 
 ## 8. Iconography
 
 [Phosphor](https://phosphoricons.com) regular weight (MIT), converted to vector drawables with a
-256 viewport. Filled variants exist only for the four selected-tab states. Category emoji are
+256 viewport. Their fill is `text_primary`, so an untinted icon is still visible in both themes;
+tint to change it. Filled variants exist only for the four selected-tab states. Category emoji are
 user content and stay; emoji are not used for app chrome.
 
 ## 9. Anti-patterns (do not reintroduce)

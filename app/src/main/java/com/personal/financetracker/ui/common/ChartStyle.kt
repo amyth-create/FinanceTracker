@@ -55,6 +55,7 @@ object ChartStyle {
                 typeface = face
                 axisMinimum = 0f
                 setLabelCount(4, false)
+                setDrawLimitLinesBehindData(true)
                 valueFormatter = compactCurrency
                 xOffset = 8f
             }

@@ -53,7 +53,12 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 
 The app has four tabs along the bottom: **Home**, **Activity**, **Reports** and **Planned**. The **+** button on Home and Activity adds a transaction; the gear on Home opens Settings. Everything below shows the dark theme unless noted; the app follows your phone's light/dark setting automatically.
 
-> **Note (redesign branch):** the screenshots in this guide were taken before the redesign and still show the old indigo look. Layout and features are unchanged; for the new look see [`design/prototype/preview.png`](design/prototype/preview.png).
+**New look (redesign branch).** Rendered from the real layouts by `ScreenshotTest` (no emulator needed):
+
+<img src="docs/screenshots/redesign_light.png" width="900">
+<img src="docs/screenshots/redesign_dark.png" width="900">
+
+> **Note:** the step-by-step screenshots further down were taken before the redesign and still show the old indigo look. Layout and features are unchanged.
 
 ### 1. Home — the month at a glance
 

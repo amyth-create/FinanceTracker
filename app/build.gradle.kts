@@ -28,6 +28,9 @@ android {
     kotlinOptions {
         jvmTarget = "1.8"
     }
+    testOptions {
+        unitTests { isIncludeAndroidResources = true }
+    }
     buildFeatures {
         viewBinding = true
         buildConfig = true
@@ -67,4 +70,6 @@ dependencies {
 
     // Unit tests (pure-Kotlin domain layer)
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("androidx.test:core:1.5.0")
 }
