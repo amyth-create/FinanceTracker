@@ -26,7 +26,7 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 - **Planned** — plan a future payment and **tick it off when paid**; that logs a real transaction dated today. Upcoming and done sections, relative due dates ("Tomorrow", "In 5 days", "Overdue"), swipe to delete with undo.
 - **Reminders** — a notification on the morning of a planned payment's date (survives reboots).
 - **Settings** — manage categories (emoji, name and a **colour palette**), export/import CSV, and app info.
-- **Light & dark themes** — follows the system setting. Warm paper canvas, near-black ink and a single lime accent; green and red are reserved for money in/out. The full system is documented in [`DESIGN.md`](DESIGN.md).
+- **Light & dark themes** — follows the system setting. Neutral canvas, near-black ink and a single cobalt-blue accent; green and red are reserved for money in/out. Two alternative palettes (amber, lime) switch with one command. The full system is documented in [`DESIGN.md`](DESIGN.md).
 - **Motion** — fade-through screen transitions, a sliding tab indicator, amounts that count up, bars and the Sankey that sweep in, staggered rows and list entrances. Everything respects the system animation-scale setting.
 - **Offline-first** — everything is stored locally in `finance_tracker.db`; no internet permission, no ads, no tracking.
 
@@ -57,6 +57,10 @@ The app has four tabs along the bottom: **Home**, **Activity**, **Reports** and 
 
 <img src="docs/screenshots/redesign_light.png" width="900">
 <img src="docs/screenshots/redesign_dark.png" width="900">
+
+Palette options, switchable with `python3 design/apply_palette.py <name>` (cobalt is applied):
+
+<img src="docs/screenshots/palettes.png" width="900">
 
 > **Note:** the step-by-step screenshots further down were taken before the redesign and still show the old indigo look. Layout and features are unchanged.
 
@@ -261,7 +265,7 @@ PRs and ideas welcome.
 - Built by Amyth, with Google Gemini as a coding assistant; v2 redesign with Claude
 - Report design informed by how Monarch Money, Copilot Money and YNAB present spending, cash flow and comparisons
 - Charts by [MPAndroidChart](https://github.com/PhilJay/MPAndroidChart)
-- Design system built with [open-design](https://github.com/nexu-io/open-design) (its `redesign-skill`, craft rules and Wise-derived fintech package)
+- Design system built with [open-design](https://github.com/nexu-io/open-design) (its `redesign-skill`, craft rules and fintech design-system packages)
 - Icons from [Phosphor](https://phosphoricons.com) (MIT); typefaces Inter and Bricolage Grotesque (SIL OFL), licences in `docs/licenses/`
 
 ---

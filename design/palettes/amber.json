@@ -1,0 +1,22 @@
+{
+  "name": "Amber",
+  "source": "open-design design-systems/binance",
+  "note": "Neutral greys, golden-yellow accent with near-black labels. Loudest of the three.",
+  "launcher": {"bg": "#1E2026", "bar": "#FAFAFA", "accent": "#F0B90B"},
+  "light": {
+    "bg": "#F7F7F8", "bg_card": "#FFFFFF", "bg_elevated": "#ECEDEF", "bg_hover": "#E0E1E4",
+    "accent": "#F0B90B", "on_accent": "#1E2026", "accent_ink": "#7A5700", "accent_dark": "#D0980B", "accent_dim": "#FCEFC2",
+    "ink": "#1E2026", "on_ink": "#FFFFFF",
+    "income": "#067A4B", "expense": "#C92A42", "warning": "#8A6100", "info": "#0B6E99",
+    "text_primary": "#1E2026", "text_secondary": "#474D57", "text_muted": "#62676F", "text_faint": "#C4C7CC",
+    "series_prev": "#B3B7BE", "series_rest": "#C4C7CC"
+  },
+  "dark": {
+    "bg": "#14161A", "bg_card": "#1E2026", "bg_elevated": "#2B2F36", "bg_hover": "#363B44",
+    "accent": "#F0B90B", "on_accent": "#1E2026", "accent_ink": "#F0B90B", "accent_dark": "#D0980B", "accent_dim": "#3B3212",
+    "ink": "#EAECEF", "on_ink": "#14161A",
+    "income": "#0ECB81", "expense": "#FF7385", "warning": "#FFD11A", "info": "#7CCDF2",
+    "text_primary": "#EAECEF", "text_secondary": "#B7BDC6", "text_muted": "#929AA5", "text_faint": "#4B515B",
+    "series_prev": "#5A606B", "series_rest": "#4B515B"
+  }
+}

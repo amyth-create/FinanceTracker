@@ -255,7 +255,7 @@ class ReportsFragment : Fragment() {
         val setCur = LineDataSet(cur, "cur").apply {
             color = ctx.color(R.color.accent_ink); lineWidth = 2.5f
             setDrawCircles(false); setDrawValues(false)
-            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 60
+            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 45
             mode = LineDataSet.Mode.LINEAR
             highLightColor = ctx.color(R.color.accent_ink); setDrawHorizontalHighlightIndicator(false)
         }
@@ -421,7 +421,7 @@ class ReportsFragment : Fragment() {
         val set = LineDataSet(entries, "").apply {
             color = ctx.color(R.color.accent_ink); lineWidth = 2f
             setDrawCircles(false); setDrawValues(false)
-            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 60
+            setDrawFilled(true); fillColor = ctx.color(R.color.accent); fillAlpha = 45
             mode = LineDataSet.Mode.CUBIC_BEZIER
             highLightColor = ctx.color(R.color.accent_ink); setDrawHorizontalHighlightIndicator(false)
         }

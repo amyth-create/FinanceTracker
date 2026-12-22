@@ -1,0 +1,22 @@
+{
+  "name": "Cobalt",
+  "source": "open-design design-systems/coinbase",
+  "note": "Cool neutrals, one saturated blue. The accent no longer shares a hue with income green.",
+  "launcher": {"bg": "#0052FF", "bar": "#FFFFFF", "accent": "#9EC0FF"},
+  "light": {
+    "bg": "#F6F7F9", "bg_card": "#FFFFFF", "bg_elevated": "#EBEDF1", "bg_hover": "#DEE1E7",
+    "accent": "#0052FF", "on_accent": "#FFFFFF", "accent_ink": "#0048E0", "accent_dark": "#003FC2", "accent_dim": "#E3ECFF",
+    "ink": "#0A0B0D", "on_ink": "#FFFFFF",
+    "income": "#087443", "expense": "#C9252D", "warning": "#8A6100", "info": "#0667D0",
+    "text_primary": "#0A0B0D", "text_secondary": "#41454D", "text_muted": "#5B616E", "text_faint": "#C1C5CD",
+    "series_prev": "#B0B5BF", "series_rest": "#C1C5CD"
+  },
+  "dark": {
+    "bg": "#0A0B0D", "bg_card": "#15171B", "bg_elevated": "#202329", "bg_hover": "#2B2F36",
+    "accent": "#0052FF", "on_accent": "#FFFFFF", "accent_ink": "#7BA4FF", "accent_dark": "#578BFA", "accent_dim": "#14254F",
+    "ink": "#F2F3F5", "on_ink": "#0A0B0D",
+    "income": "#3FCB8C", "expense": "#FF8088", "warning": "#FFD11A", "info": "#7CCDF2",
+    "text_primary": "#F2F3F5", "text_secondary": "#B4B8C1", "text_muted": "#8A8F9B", "text_faint": "#474B54",
+    "series_prev": "#525661", "series_rest": "#474B54"
+  }
+}
