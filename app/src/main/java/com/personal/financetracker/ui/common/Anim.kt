@@ -22,7 +22,7 @@ object Anim {
  * Animates a numeric label from its last shown value to [target]. The previous value is kept on the
  * view's tag, so repeated updates (new period, new data) roll smoothly instead of jumping.
  */
-fun TextView.countTo(target: Double, duration: Long = Anim.SLOW, format: (Double) -> String) {
+fun TextView.countTo(target: Double, duration: Long = Anim.SLOW, format: (Double) -> CharSequence) {
     val from = (getTag(R.id.tag_count_value) as? Double) ?: 0.0
     (getTag(R.id.tag_count_animator) as? ValueAnimator)?.cancel()
     if (from == target || !isAttachedToWindow) {

@@ -78,21 +78,34 @@ class ScreenshotTest {
         }
     }
 
-    private fun scrollReports(a: MainActivity, y: Int) {
-        var v: android.view.View? = a.findViewById(R.id.tabs)
+    private fun scrollOf(a: MainActivity, anchor: Int): NestedScrollView? {
+        var v: android.view.View? = a.findViewById(anchor)
         while (v != null && v !is NestedScrollView) v = v.parent as? android.view.View
-        (v as? NestedScrollView)?.scrollTo(0, y)
+        return v as? NestedScrollView
     }
+    private fun scrollReports(a: MainActivity, y: Int) { scrollOf(a, R.id.tabs)?.scrollTo(0, y) }
 
     private fun run(prefix: String) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         // The database singleton outlives a test, so start each run from the same rows.
-        AppDatabase.getDatabase(ctx).openHelper.writableDatabase.execSQL("DELETE FROM transactions")
+        val db = AppDatabase.getDatabase(ctx).openHelper.writableDatabase
+        db.execSQL("DELETE FROM transactions")
+        db.execSQL("DELETE FROM planned_payments")
+        val day = 86_400_000L
+        listOf(Triple("Car insurance", 48.20, 3), Triple("Gym membership", 24.90, 7)).forEach { (note, amount, inDays) ->
+            db.execSQL(
+                "INSERT INTO planned_payments (type, amount, categoryId, categoryName, categoryEmoji, categoryColor, note, plannedDate, isDone) VALUES ('expense', ?, 1, 'Other', '📦', '#94A3B8', ?, ?, 0)",
+                arrayOf<Any>(amount, note, System.currentTimeMillis() + inDays * day)
+            )
+        }
         val intent = Intent(ctx, MainActivity::class.java).putExtra("import_csv", sampleCsv().absolutePath)
         ActivityScenario.launch<MainActivity>(intent).use { sc ->
             fun tab(id: Int) { sc.onActivity { it.findViewById<BottomNavigationView>(R.id.bottom_nav).selectedItemId = id }; settle() }
             settle(4000)
             shoot(sc, "${prefix}_home")
+            for ((i, y) in listOf(1150, 2300).withIndex()) {
+                sc.onActivity { scrollOf(it, R.id.day_strip)?.scrollTo(0, y) }; settle(500); shoot(sc, "${prefix}_home_${i + 2}")
+            }
             tab(R.id.transactions); shoot(sc, "${prefix}_activity")
             tab(R.id.reports); shoot(sc, "${prefix}_reports")
             for ((i, y) in listOf(1250, 2500, 3750).withIndex()) {

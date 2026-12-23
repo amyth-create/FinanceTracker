@@ -41,10 +41,10 @@
     <string name="vs_previous">vs previous</string>
     <string name="top_category">Top category</string>
     <string name="spending_by_category">Spending by category</string>
-    <string name="upcoming">Upcoming</string>
-    <string name="recurring">Recurring &amp; subscriptions</string>
-    <string name="recent">Recent</string>
-    <string name="no_transactions_yet">No transactions yet</string>
+    <string name="upcoming">Coming up</string>
+    <string name="recurring">Recurring</string>
+    <string name="recent">Latest entries</string>
+    <string name="no_transactions_yet">Nothing recorded yet.</string>
     <string name="tap_plus_to_add">Tap + to add your first one</string>
     <string name="no_recurring">No recurring payments detected yet</string>
     <string name="no_upcoming">Nothing planned in the next 30 days</string>
@@ -63,25 +63,25 @@
     <string name="per_transaction">per transaction</string>
     <string name="transactions_label">transactions</string>
     <string name="trend">Trend</string>
-    <string name="trend_hint">Tap a bar to jump to that period</string>
+    <string name="trend_hint">Tap a bar</string>
     <string name="by_category">By category</string>
     <string name="by_source">By source</string>
     <string name="category_hint">Tap a category to see its transactions</string>
-    <string name="spending_pace">Spending pace</string>
+    <string name="spending_pace">Pace</string>
     <string name="spending_pace_sub">Cumulative this period vs. previous</string>
-    <string name="by_weekday">By day of week</string>
+    <string name="by_weekday">By weekday</string>
     <string name="by_weekday_sub">Average spent per day</string>
-    <string name="top_notes">Top places &amp; notes</string>
-    <string name="largest_transactions">Largest transactions</string>
+    <string name="top_notes">Top notes</string>
+    <string name="largest_transactions">Largest entries</string>
     <string name="no_data_period">Nothing recorded in this period</string>
     <string name="cashflow_summary">Cash flow</string>
     <string name="savings_rate">Savings rate</string>
     <string name="saved">Saved</string>
     <string name="overspent">Overspent</string>
-    <string name="where_money_went">Where the money went</string>
-    <string name="where_money_went_sub">Income sources → spending categories</string>
-    <string name="income_vs_spending">Income vs. spending</string>
-    <string name="balance_over_time">Balance over time</string>
+    <string name="where_money_went">Where it went</string>
+    <string name="where_money_went_sub">Income on the left, what it paid for on the right</string>
+    <string name="income_vs_spending">In and out</string>
+    <string name="balance_over_time">Balance</string>
     <string name="balance_over_time_sub">Cumulative net balance, all history</string>
     <string name="compare_previous">Previous period</string>
     <string name="compare_last_year">Same period last year</string>
@@ -160,8 +160,8 @@
     <string name="settings_version">Version %1$s</string>
 
     <plurals name="transaction_count">
-        <item quantity="one">%1$d transaction</item>
-        <item quantity="other">%1$d transactions</item>
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
     </plurals>
     <plurals name="category_count">
         <item quantity="one">%1$d category</item>
@@ -171,4 +171,31 @@
         <item quantity="one">%1$d row</item>
         <item quantity="other">%1$d rows</item>
     </plurals>
+
+    <!-- Statement direction -->
+    <string name="where_it_went">Where it went</string>
+    <string name="link_reports">Reports →</string>
+    <string name="link_planned">Planned →</string>
+    <string name="link_all">All →</string>
+    <string name="spent_per_day">Spent per day</string>
+    <string name="tap_a_day">Tap a day</string>
+    <string name="today_marker">▲ today</string>
+    <string name="recurring_note">about monthly</string>
+    <string name="end_mark">· · ·</string>
+    <string name="fab_entry">Entry</string>
+    <string name="col_change">Change</string>
+    <string name="total">Total</string>
+    <string name="pace_note">cumulative, by day</string>
+    <string name="at_this_pace">At this pace</string>
+    <string name="weekday_note">average per day</string>
+    <string name="by_total">by total</string>
+    <string name="income_statement">Income statement</string>
+    <string name="flow_note">income → use</string>
+    <string name="balance_note">all accounts</string>
+    <string name="total_spending">Total spending</string>
+    <string name="net_saved">Net saved</string>
+    <string name="net_overspent">Net overspent</string>
+    <string name="per_entry">Per entry</string>
+    <string name="entries">Entries</string>
+    <string name="on_pace_for">On pace for the %1$s</string>
 </resources>

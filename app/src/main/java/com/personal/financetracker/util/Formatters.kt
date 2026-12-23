@@ -19,9 +19,28 @@ object Formatters {
         minimumFractionDigits = 0
     }
 
+    private val plainFormat = NumberFormat.getNumberInstance(Locale.GERMANY).apply {
+        maximumFractionDigits = 2
+        minimumFractionDigits = 2
+    }
+    private val wholeFormat = NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits = 0 }
+
     val currencySymbol: String = currencyFormat.currency?.symbol ?: "€"
 
     fun formatAmount(amount: Double): String = currencyFormat.format(amount)
+
+    /** "1.234,56": a figure in a ledger or table column, where the currency is understood. */
+    fun formatPlain(amount: Double): String = plainFormat.format(amount)
+
+    /** "+1.234,56" / "−1.234,56" */
+    fun formatSignedPlain(amount: Double): String = (if (amount >= 0) "+" else "−") + formatPlain(abs(amount))
+
+    /** "1.517", "12,3k": a figure printed on a chart. */
+    fun formatChart(amount: Double): String = when {
+        abs(amount) >= 1_000_000 -> "%.1fM".format(Locale.GERMANY, amount / 1_000_000)
+        abs(amount) >= 10_000 -> "%.1fk".format(Locale.GERMANY, amount / 1_000)
+        else -> wholeFormat.format(amount)
+    }
 
     /** "€1.234" – for axis labels and dense rows */
     fun formatCompact(amount: Double): String = when {

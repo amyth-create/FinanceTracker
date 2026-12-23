@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Words only: the tabs are set in small caps, with no icons. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/dashboard"    android:title="@string/nav_home"     android:icon="@drawable/ic_nav_home"/>
-    <item android:id="@+id/transactions" android:title="@string/nav_activity" android:icon="@drawable/ic_nav_list"/>
-    <item android:id="@+id/reports"      android:title="@string/nav_reports"  android:icon="@drawable/ic_nav_chart"/>
-    <item android:id="@+id/planned"      android:title="@string/nav_planned"  android:icon="@drawable/ic_nav_planned"/>
+    <item android:id="@+id/dashboard"    android:title="@string/nav_home"/>
+    <item android:id="@+id/transactions" android:title="@string/nav_activity"/>
+    <item android:id="@+id/reports"      android:title="@string/nav_reports"/>
+    <item android:id="@+id/planned"      android:title="@string/nav_planned"/>
 </menu>

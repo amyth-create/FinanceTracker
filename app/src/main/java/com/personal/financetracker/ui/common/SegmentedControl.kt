@@ -11,7 +11,7 @@ import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import com.personal.financetracker.R
 
-/** A pill-style segmented control with a sliding ink indicator: [ Spending | Income | Cash flow ]. */
+/** Section tabs on a rule, with an ink block that slides to the chosen one: [ SPENDING | INCOME | CASH FLOW ]. */
 class SegmentedControl @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
@@ -25,11 +25,11 @@ class SegmentedControl @JvmOverloads constructor(
     private val items = ArrayList<TextView>()
     private var laidOut = false
 
+    private companion object { const val TAB_H = 40 }
+
     init {
         setBackgroundResource(R.drawable.seg_container)
-        val p = dpInt(4)
-        setPadding(p, p, p, p)
-        addView(indicator, LayoutParams(0, dpInt(36)))
+        addView(indicator, LayoutParams(0, dpInt(TAB_H)))
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         val labels = attrs?.let {
             val ta = context.obtainStyledAttributes(it, R.styleable.SegmentedControl)
@@ -46,10 +46,12 @@ class SegmentedControl @JvmOverloads constructor(
             val tv = TextView(context).apply {
                 text = label
                 gravity = Gravity.CENTER
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
-                letterSpacing = 0.01f
-                layoutParams = LinearLayout.LayoutParams(0, dpInt(36), 1f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                typeface = ResourcesCompat.getFont(context, R.font.mono_medium)
+                letterSpacing = 0.14f
+                isAllCaps = true
+                includeFontPadding = false
+                layoutParams = LinearLayout.LayoutParams(0, dpInt(TAB_H), 1f)
                 setOnClickListener { select(i, notify = true) }
             }
             items.add(tv); row.addView(tv)
@@ -62,8 +64,8 @@ class SegmentedControl @JvmOverloads constructor(
         if (items.isNotEmpty()) {
             val w = (right - left - paddingLeft - paddingRight) / items.size
             if (indicator.layoutParams.width != w) {
-                indicator.layoutParams = LayoutParams(w, dpInt(36))
-                indicator.layout(paddingLeft, paddingTop, paddingLeft + w, paddingTop + dpInt(36))
+                indicator.layoutParams = LayoutParams(w, dpInt(TAB_H))
+                indicator.layout(paddingLeft, paddingTop, paddingLeft + w, paddingTop + dpInt(TAB_H))
             }
             moveIndicator(animated = laidOut)
             laidOut = true
@@ -75,7 +77,7 @@ class SegmentedControl @JvmOverloads constructor(
         selectedIndex = index
         if (items.isEmpty()) return
         items.forEachIndexed { i, tv ->
-            tv.setTextColor(context.color(if (i == index) R.color.on_ink else R.color.text_secondary))
+            tv.setTextColor(context.color(if (i == index) R.color.on_ink else R.color.text_muted))
         }
         if (width > 0) moveIndicator(animated = changed && laidOut)
         if (notify) onSelected?.invoke(index)

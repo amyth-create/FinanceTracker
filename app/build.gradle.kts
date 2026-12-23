@@ -62,9 +62,6 @@ dependencies {
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
-    // Charts
-    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
-
     // RecyclerView
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 

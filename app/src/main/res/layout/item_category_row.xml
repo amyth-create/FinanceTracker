@@ -1,39 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingVertical="10dp"
-    android:background="@drawable/row_ripple">
-
-    <TextView android:id="@+id/tv_emoji" style="@style/IconTile" android:layout_marginEnd="12dp"/>
-
-    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-        android:layout_weight="1" android:orientation="vertical">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:id="@+id/tv_name" style="@style/Text.BodyBold"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:maxLines="1" android:ellipsize="end"/>
-            <TextView android:id="@+id/tv_amount" style="@style/Text.BodyBold"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"/>
-        </LinearLayout>
-        <com.personal.financetracker.ui.common.RatioBarView android:id="@+id/bar"
-            android:layout_width="match_parent" android:layout_height="6dp"
-            android:layout_marginTop="7dp" android:layout_marginBottom="5dp"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:id="@+id/tv_sub" style="@style/Text.Muted"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
-            <TextView android:id="@+id/tv_delta" style="@style/Text.Muted"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:fontFamily="@font/inter_semibold"/>
-        </LinearLayout>
+<!-- Reports table row: name | this period | comparison | change, with the proportion bar underneath. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="@dimen/row_pad" android:background="@drawable/row_ripple">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom" android:baselineAligned="false">
+        <TextView android:id="@+id/tv_name" style="@style/Text.Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="19sp"/>
+        <TextView android:id="@+id/tv_amount" style="@style/Text.Amount" android:layout_width="@dimen/col_cur" android:layout_height="wrap_content" android:gravity="end" android:textSize="12sp" android:layout_marginBottom="2dp"/>
+        <TextView android:id="@+id/tv_prev" style="@style/Text.Muted" android:layout_width="@dimen/col_prev" android:layout_height="wrap_content" android:gravity="end" android:textSize="10.5sp" android:layout_marginBottom="2dp" android:maxLines="1"/>
+        <TextView android:id="@+id/tv_delta" style="@style/Text.Muted" android:layout_width="@dimen/col_delta" android:layout_height="wrap_content" android:gravity="end" android:textSize="10.5sp" android:layout_marginBottom="2dp" android:maxLines="1"/>
     </LinearLayout>
-
-    <ImageView android:layout_width="18dp" android:layout_height="18dp"
-        android:src="@drawable/ic_chevron_right" android:layout_marginStart="6dp"
-        android:alpha="0.35" android:contentDescription="@null"/>
+    <com.personal.financetracker.ui.common.RatioBarView android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="@dimen/bar" android:layout_marginTop="7dp"/>
+    <com.personal.financetracker.ui.common.DottedLineView style="@style/RowRule" android:layout_marginTop="9dp"/>
 </LinearLayout>

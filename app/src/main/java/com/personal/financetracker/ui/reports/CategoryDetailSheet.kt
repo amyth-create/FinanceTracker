@@ -8,10 +8,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.github.mikephil.charting.data.BarData
-import com.github.mikephil.charting.data.BarDataSet
-import com.github.mikephil.charting.data.BarEntry
-import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -50,40 +46,27 @@ class CategoryDetailSheet : BottomSheetDialogFragment() {
         val ctx = requireContext()
         val isExpense = type == TYPE_EXPENSE
 
-        b.tvEmoji.text = d.emoji; b.tvEmoji.tintTile(d.color)
+        b.tvEmoji.text = d.emoji
         b.tvName.text = d.name
         b.tvPeriod.text = d.period.label
         b.tvTotal.text = Formatters.formatAmount(d.total)
 
-        b.statShare.tvValue.text = Formatters.formatPctPlain(d.share)
-        b.statShare.tvLabel.text = "of ${if (isExpense) "spending" else "income"}"
-        b.statCount.tvValue.text = d.count.toString()
-        b.statCount.tvLabel.text = getString(R.string.transactions_label)
-        b.statAvg.tvValue.text = Formatters.formatCompact(if (d.count > 0) d.total / d.count else 0.0)
-        b.statAvg.tvLabel.text = "avg each"
+        b.statShare.set("Share of ${if (isExpense) "spending" else "income"}", Formatters.formatPctPlain(d.share))
+        b.statCount.set(getString(R.string.entries), d.count.toString())
+        b.statAvg.set("Average each", Formatters.formatPlain(if (d.count > 0) d.total / d.count else 0.0))
         val diff = d.total - d.compareTotal
-        if (d.compareTotal > 0) {
-            b.statDelta.tvValue.text = Formatters.formatPct(diff / d.compareTotal)
-            b.statDelta.tvValue.applyDeltaColor(diff, higherIsGood = !isExpense)
-        } else {
-            b.statDelta.tvValue.text = if (d.total > 0) "new" else "—"
-        }
-        b.statDelta.tvLabel.text = "vs ${d.comparePeriod.mediumLabel}"
+        val good = (diff > 0) != isExpense
+        b.statDelta.set("vs ${d.comparePeriod.mediumLabel}", when {
+            d.compareTotal > 0 && diff != 0.0 -> Formatters.formatPct(diff / d.compareTotal)
+            d.compareTotal > 0 -> "—"
+            d.total > 0 -> getString(R.string.category_new)
+            else -> "—"
+        }, colorRes = if (d.compareTotal > 0 && diff != 0.0) (if (good) R.color.income else R.color.expense) else null)
 
-        val accent = parseColor(d.color)
-        ChartStyle.bar(b.chartHistory).apply { axisLeft.isEnabled = false }
-        val set = BarDataSet(d.history.mapIndexed { i, (_, v) -> BarEntry(i.toFloat(), v.toFloat()) }, "").apply {
-            colors = d.history.indices.map { if (it == d.history.lastIndex) accent else accent.withAlpha(90) }
-            valueTextColor = ctx.color(R.color.text_secondary); valueTextSize = 9f; valueTypeface = ChartStyle.face(ctx)
-            valueFormatter = ChartStyle.compactCurrency
-            isHighlightEnabled = false
-        }
-        b.chartHistory.data = BarData(set).apply { barWidth = 0.55f }
-        b.chartHistory.xAxis.valueFormatter = IndexAxisValueFormatter(d.history.map { it.first.shortLabel })
-        b.chartHistory.xAxis.labelCount = d.history.size
-        b.chartHistory.invalidate()
+        b.chartHistory.valueFormatter = { Formatters.formatChart(it.toDouble()) }
+        b.chartHistory.bars = d.history.mapIndexed { i, (period, v) -> InkBarChartView.Bar(period.shortLabel, v.toFloat(), solid = i == d.history.lastIndex) }
 
-        b.tvTxTitle.text = "${d.count} transactions"
+        b.tvTxTitle.text = resources.getQuantityString(R.plurals.transaction_count, d.count, d.count)
         val adapter = TransactionAdapter(showDate = true) { tx ->
             dismiss()
             requireParentFragment().findNavController()
