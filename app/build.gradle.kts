@@ -17,6 +17,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // `./gradlew assembleDebug -PsideBySide` builds a copy that installs next to an existing
+            // Finance Tracker (its own data, same name) instead of replacing it.
+            if (project.hasProperty("sideBySide")) applicationIdSuffix = ".redesign"
+        }
         release {
             isMinifyEnabled = false
         }
