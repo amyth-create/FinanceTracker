@@ -69,6 +69,16 @@ class ScreenshotTest {
         shadowOf(Looper.getMainLooper()).idleFor(3, TimeUnit.SECONDS)
     }
 
+    /** Dialogs and sheets live in their own window, so they are drawn from the latest dialog's decor view. */
+    private fun shootDialog(name: String) {
+        val root = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView ?: return
+        if (root.width == 0 || root.height == 0) return
+        val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bmp))
+        FileOutputStream(File(outDir, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        org.robolectric.shadows.ShadowDialog.getLatestDialog()?.dismiss()
+    }
+
     private fun shoot(scenario: ActivityScenario<MainActivity>, name: String) {
         scenario.onActivity { a ->
             val root = a.window.decorView
@@ -92,10 +102,10 @@ class ScreenshotTest {
         db.execSQL("DELETE FROM transactions")
         db.execSQL("DELETE FROM planned_payments")
         val day = 86_400_000L
-        listOf(Triple("Car insurance", 48.20, 3), Triple("Gym membership", 24.90, 7)).forEach { (note, amount, inDays) ->
+        listOf(Triple("Car insurance", 48.20, 3), Triple("Gym membership", 24.90, 7), Triple("Dentist", 60.00, 16), Triple("Phone bill", 19.99, -2)).forEach { (note, amount, inDays) ->
             db.execSQL(
-                "INSERT INTO planned_payments (type, amount, categoryId, categoryName, categoryEmoji, categoryColor, note, plannedDate, isDone) VALUES ('expense', ?, 1, 'Other', '📦', '#94A3B8', ?, ?, 0)",
-                arrayOf<Any>(amount, note, System.currentTimeMillis() + inDays * day)
+                "INSERT INTO planned_payments (type, amount, categoryId, categoryName, categoryEmoji, categoryColor, note, plannedDate, isDone) VALUES ('expense', ?, 1, 'Other', '📦', '#94A3B8', ?, ?, ?)",
+                arrayOf<Any>(amount, note, System.currentTimeMillis() + inDays * day, if (inDays < 0) 1 else 0)
             )
         }
         val intent = Intent(ctx, MainActivity::class.java).putExtra("import_csv", sampleCsv().absolutePath)
@@ -107,17 +117,28 @@ class ScreenshotTest {
                 sc.onActivity { scrollOf(it, R.id.day_strip)?.scrollTo(0, y) }; settle(500); shoot(sc, "${prefix}_home_${i + 2}")
             }
             tab(R.id.transactions); shoot(sc, "${prefix}_activity")
+            sc.onActivity { it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_transactions).scrollBy(0, 900) }
+            settle(500); shoot(sc, "${prefix}_activity_2")
             tab(R.id.reports); shoot(sc, "${prefix}_reports")
             for ((i, y) in listOf(1250, 2500, 3750).withIndex()) {
                 sc.onActivity { scrollReports(it, y) }; settle(600); shoot(sc, "${prefix}_reports_${i + 2}")
             }
-            sc.onActivity { scrollReports(it, 0); it.findViewById<SegmentedControl>(R.id.tabs).select(2, notify = true) }
+            sc.onActivity { scrollReports(it, 0); it.findViewById<android.widget.LinearLayout>(R.id.ll_categories).getChildAt(0)?.performClick() }
+            settle(1200); shootDialog("${prefix}_sheet_category")
+            sc.onActivity { it.findViewById<SegmentedControl>(R.id.tabs).select(1, notify = true) }
+            settle(); shoot(sc, "${prefix}_income")
+            sc.onActivity { it.findViewById<SegmentedControl>(R.id.tabs).select(2, notify = true) }
             settle(); shoot(sc, "${prefix}_cashflow")
             sc.onActivity { scrollReports(it, 1250) }; settle(600); shoot(sc, "${prefix}_cashflow_2")
             tab(R.id.planned); shoot(sc, "${prefix}_planned")
+            sc.onActivity { it.findViewById<android.view.View>(R.id.fab_add_planned).performClick() }
+            settle(1200); shootDialog("${prefix}_dialog_plan")
             tab(R.id.dashboard)
             sc.onActivity { it.findViewById<android.view.View>(R.id.btn_settings).performClick() }
             settle(); shoot(sc, "${prefix}_settings")
+            sc.onActivity { it.findViewById<android.view.View>(R.id.row_categories).performClick() }
+            settle(); shoot(sc, "${prefix}_categories")
+            sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; settle(800)
             sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; settle(800)
             sc.onActivity { it.findViewById<android.view.View>(R.id.fab_add).performClick() }
             settle(); shoot(sc, "${prefix}_add")

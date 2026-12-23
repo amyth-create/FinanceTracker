@@ -26,7 +26,7 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 - **Planned** — plan a future payment and **tick it off when paid**; that logs a real transaction dated today. Upcoming and done sections, relative due dates ("Tomorrow", "In 5 days", "Overdue"), swipe to delete with undo.
 - **Reminders** — a notification on the morning of a planned payment's date (survives reboots).
 - **Settings** — manage categories (emoji, name and a **colour palette**), export/import CSV, and app info.
-- **Light & dark themes** — follows the system setting. The app is drawn like a printed statement: paper and ink, a serif for words and a mono for figures, ruled lines instead of cards. Home and Reports are redrawn this way; the other screens share the type and colours and are next. See [`DESIGN.md`](DESIGN.md).
+- **Light & dark themes** — follows the system setting. The app is drawn like a printed statement: paper and ink, a serif for words and a mono for figures, ruled lines instead of cards. See [`DESIGN.md`](DESIGN.md).
 - **Motion** — fade-through screen transitions, a sliding tab indicator, amounts that count up, bars and the Sankey that sweep in, staggered rows and list entrances. Everything respects the system animation-scale setting.
 - **Offline-first** — everything is stored locally in `finance_tracker.db`; no internet permission, no ads, no tracking.
 
@@ -56,9 +56,11 @@ The app has four tabs along the bottom: **Home**, **Activity**, **Reports** and 
 **New look (redesign branch).** Rendered from the real layouts by `ScreenshotTest` (no emulator needed):
 
 <img src="docs/screenshots/redesign_light.png" width="900">
+<img src="docs/screenshots/redesign_light_2.png" width="900">
 <img src="docs/screenshots/redesign_dark.png" width="900">
+<img src="docs/screenshots/redesign_dark_2.png" width="900">
 
-> **Note:** the step-by-step screenshots further down were taken before the redesign and show the old look. The features are the same; Home and Reports are laid out differently now, as above.
+> **Note:** the step-by-step screenshots further down were taken before the redesign and show the old look. The features are the same; the screens are laid out differently now, as above.
 
 ### 1. Home — the month at a glance
 

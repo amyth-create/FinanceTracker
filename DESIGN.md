@@ -101,7 +101,14 @@ Two families, five files, subset to Latin plus symbols (about 210 KB).
 - **Inputs** (`Input`): a line to write on that thickens on focus.
 - **Bottom navigation**: four words in caps; an ink bar hangs from the double rule over the
   current one (`drawable/nav_item_bg`).
-- **Box** (`Card`): a ruled rectangle, for forms and summaries on screens not yet redrawn.
+- **List screens** (Activity, Planned): the masthead sits in an `AppBarLayout` and scrolls away
+  with the list; on Activity the filter tabs stay pinned. Groups inside a list are headed by
+  `item_date_header` (caps label, total, rule).
+- **Checklist row** (`item_planned`): the day in a box on the left, a box to tick on the right;
+  paid items are struck through.
+- **Form** (New entry, dialogs): caps label, then a line to write on. The amount is the big
+  serif figure with the currency after it.
+- **Box** (`Card`): a ruled rectangle. Not used on any screen now; kept for the rare case.
 
 ## 5. Charts
 
@@ -142,9 +149,10 @@ Words do the work. The few icons that remain (settings, back, search, add, delet
 
 ## Status
 
-Redrawn to this design: **Home, Reports** (all three tabs). Activity, Planned, Add, Settings,
-Categories and the dialogs have the new type, colours and components but keep their old
-layouts; they still need drawing.
+Every screen is drawn to this design: Home, Activity, Reports (three tabs), Planned, New entry,
+Settings, Categories, the category sheet and the dialogs. Only Home and Reports have an HTML
+reference; the others were designed directly in the layouts and checked with `ScreenshotTest`.
+The date picker and popup menus are the system's, tinted to match.
 
 ## Assets & licences
 
