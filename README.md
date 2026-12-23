@@ -26,7 +26,7 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 - **Planned** — plan a future payment and **tick it off when paid**; that logs a real transaction dated today. Upcoming and done sections, relative due dates ("Tomorrow", "In 5 days", "Overdue"), swipe to delete with undo.
 - **Reminders** — a notification on the morning of a planned payment's date (survives reboots).
 - **Settings** — manage categories (emoji, name and a **colour palette**), export/import CSV, and app info.
-- **Light & dark themes** — follows the system setting. Indigo accent, emerald income, coral spending; "Paper" light palette and "Midnight" dark palette.
+- **Light & dark themes** — follows the system setting. The app is drawn like a printed statement: paper and ink, a serif for words and a mono for figures, ruled lines instead of cards. See [`DESIGN.md`](DESIGN.md).
 - **Motion** — fade-through screen transitions, a sliding tab indicator, amounts that count up, bars and the Sankey that sweep in, staggered rows and list entrances. Everything respects the system animation-scale setting.
 - **Offline-first** — everything is stored locally in `finance_tracker.db`; no internet permission, no ads, no tracking.
 
@@ -43,7 +43,7 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 | Navigation | AndroidX Navigation Component (single Activity, multiple Fragments) |
 | Persistence | Room 2.6.1 (SQLite) with KSP |
 | Async | Kotlin Coroutines |
-| Charts | [MPAndroidChart v3.1.0](https://github.com/PhilJay/MPAndroidChart) + custom Sankey / bar views |
+| Charts | Drawn by the app: `InkBarChartView`, `InkLineChartView`, `DayStripView`, `SankeyView` (no chart library) |
 | Build | Gradle Kotlin DSL, AGP 8.2.2 |
 | Tests | JUnit 4 unit tests for the domain layer (`./gradlew testDebugUnitTest`) |
 
@@ -52,6 +52,15 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 ## How to use the app
 
 The app has four tabs along the bottom: **Home**, **Activity**, **Reports** and **Planned**. The **+** button on Home and Activity adds a transaction; the gear on Home opens Settings. Everything below shows the dark theme unless noted; the app follows your phone's light/dark setting automatically.
+
+**New look (redesign branch).** Rendered from the real layouts by `ScreenshotTest` (no emulator needed):
+
+<img src="docs/screenshots/redesign_light.png" width="900">
+<img src="docs/screenshots/redesign_light_2.png" width="900">
+<img src="docs/screenshots/redesign_dark.png" width="900">
+<img src="docs/screenshots/redesign_dark_2.png" width="900">
+
+> **Note:** the step-by-step screenshots further down were taken before the redesign and show the old look. The features are the same; the screens are laid out differently now, as above.
 
 ### 1. Home — the month at a glance
 
@@ -166,7 +175,7 @@ Reports are built around a period and a comparison. Pick the **period** with ‹
 |:--:|:--:|:--:|
 | <img src="docs/screenshots/light_home.png" width="200"> | <img src="docs/screenshots/light_reports.png" width="200"> | <img src="docs/screenshots/light_cashflow.png" width="200"> |
 
-The app follows the system theme: "Paper" in light mode and "Midnight" in dark mode.
+The app follows the system theme; both palettes use the same token names (see [`DESIGN.md`](DESIGN.md)).
 
 ---
 
@@ -200,7 +209,7 @@ app/src/main/
 │   ├── notify/                     Planned-payment reminders (AlarmManager + boot receiver)
 │   ├── ui/
 │   │   ├── MainActivity.kt         Bottom nav host; hides nav on full-screen pages
-│   │   ├── common/                 PeriodPickerView, SegmentedControl, RatioBarView, StackedBarView, SankeyView, chart styling, Anim helpers
+│   │   ├── common/                 PeriodPickerView, SegmentedControl, DottedLineView, RatioBarView, DayStripView, InkCharts, SankeyView, Prose, Anim helpers
 │   │   ├── dashboard/              Home + ViewModel
 │   │   ├── transactions/           Activity list, adapters, search + swipe delete
 │   │   ├── add/                    Add/edit transaction
@@ -231,7 +240,7 @@ Out of the box this renders amounts as Euros (€). Change the `Locale` to suit 
 
 **Default categories.** Edit `defaultExpenseCategories` and `defaultIncomeCategories` in `data/Category.kt`. They are seeded when the database is first created, so to re-seed wipe app data or uninstall and reinstall.
 
-**Theme & colours.** The light palette lives in `res/values/colors.xml` and the dark palette in `res/values-night/colors.xml` (same names, so every screen adapts automatically). Typography and component styles are in `res/values/themes.xml`. Animation timings live in `ui/common/Anim.kt`.
+**Theme & colours.** Colours are generated from `design/palettes/paper.json` by `python3 design/apply_palette.py paper` into `res/values/colors.xml` and `res/values-night/colors.xml` (same names, so every screen adapts automatically). Type, rule and component styles are in `res/values/themes.xml`, fonts in `res/font/`, animation timings in `ui/common/Anim.kt`. The rules for using them are in [`DESIGN.md`](DESIGN.md), with an interactive reference in `design/prototype/statement.html`.
 
 ---
 
@@ -253,8 +262,8 @@ PRs and ideas welcome.
 
 - Built by Amyth, with Google Gemini as a coding assistant; v2 redesign with Claude
 - Report design informed by how Monarch Money, Copilot Money and YNAB present spending, cash flow and comparisons
-- Charts by [MPAndroidChart](https://github.com/PhilJay/MPAndroidChart)
-- Icons from Material Symbols
+- Design system built with [open-design](https://github.com/nexu-io/open-design) (its redesign workflow and craft rules)
+- Icons from [Phosphor](https://phosphoricons.com) (MIT); typefaces Instrument Serif and IBM Plex Mono (SIL OFL), licences in `docs/licenses/`
 
 ---
 

@@ -1,25 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@color/bg">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="10dp">
-        <ImageButton android:id="@+id/btn_check" android:layout_width="40dp" android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_circle"
-            android:contentDescription="Mark paid" android:layout_marginEnd="4dp"/>
-        <TextView android:id="@+id/tv_emoji" style="@style/IconTile" android:layout_marginEnd="12dp"/>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-            <TextView android:id="@+id/tv_title" style="@style/Text.BodyBold" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:maxLines="1" android:ellipsize="end"/>
-            <TextView android:id="@+id/tv_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end"/>
+<!-- A planned payment: the day in a box, what it is, how much, and a box to tick when it is paid. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@color/bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp">
+        <LinearLayout android:layout_width="46dp" android:layout_height="50dp" android:orientation="vertical" android:gravity="center"
+            android:background="@drawable/date_box" android:layout_marginEnd="14dp">
+            <TextView android:id="@+id/tv_day" style="@style/Text.Name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="26sp"/>
+            <TextView android:id="@+id/tv_month" style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="8.5sp" android:letterSpacing="0.14"/>
         </LinearLayout>
-        <TextView android:id="@+id/tv_amount" style="@style/Text.BodyBold" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="10dp" android:textSize="15sp"/>
+        <TextView android:id="@+id/tv_emoji" style="@style/IconTile" android:visibility="gone"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tv_title" style="@style/Text.Name" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/tv_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="10.5sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+        <TextView android:id="@+id/tv_amount" style="@style/Text.Amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"/>
+        <ImageButton android:id="@+id/btn_check" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginEnd="-10dp"
+            android:background="@drawable/icon_button_bg" android:src="@drawable/ic_box" android:contentDescription="@string/mark_paid"/>
     </LinearLayout>
-    <View android:id="@+id/divider" android:layout_width="match_parent" android:layout_height="1dp"
-        android:layout_marginStart="98dp" android:background="@color/border"/>
+    <com.personal.financetracker.ui.common.DottedLineView android:id="@+id/divider" style="@style/RowRule"/>
 </LinearLayout>

@@ -37,7 +37,7 @@ class CsvActions(private val fragment: Fragment) {
             try {
                 val file = File(ctx.cacheDir, "finance_transactions.csv")
                 withContext(Dispatchers.IO) { file.writeText(CsvTransfer.export(txs)) }
-                val uri = FileProvider.getUriForFile(ctx, "com.personal.financetracker.provider", file)
+                val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.provider", file)
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/csv"
                     putExtra(Intent.EXTRA_STREAM, uri)

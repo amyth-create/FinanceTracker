@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="screen_padding">20dp</dimen>
-    <dimen name="card_radius">20dp</dimen>
-    <dimen name="card_padding">18dp</dimen>
-    <dimen name="section_gap">24dp</dimen>
+    <dimen name="screen_padding">22dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="section_gap">34dp</dimen>
     <dimen name="row_gap">12dp</dimen>
-    <dimen name="icon_tile">42dp</dimen>
+    <dimen name="row_pad">10dp</dimen>
+    <dimen name="bar">3dp</dimen>
+    <!-- Reports table: this period | comparison | change -->
+    <dimen name="col_cur">68dp</dimen>
+    <dimen name="col_prev">60dp</dimen>
+    <dimen name="col_delta">54dp</dimen>
 </resources>

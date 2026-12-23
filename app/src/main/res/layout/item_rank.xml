@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:paddingVertical="@dimen/row_pad">
+        <TextView android:id="@+id/tv_rank" style="@style/Text.Section" android:layout_width="34dp" android:layout_height="wrap_content" android:textColor="@color/text_faint"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tv_title" style="@style/Text.Name" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/tv_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="10sp" android:letterSpacing="0.04"/>
+        </LinearLayout>
+        <TextView android:id="@+id/tv_amount" style="@style/Text.Amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_marginTop="5dp"/>
+    </LinearLayout>
+    <com.personal.financetracker.ui.common.DottedLineView style="@style/RowRule"/>
+</LinearLayout>

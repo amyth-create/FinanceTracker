@@ -1,26 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@color/bg">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="10dp" android:background="@drawable/row_ripple">
-        <TextView android:id="@+id/tv_emoji" style="@style/IconTile" android:layout_marginEnd="12dp"/>
+<!-- Categories: the one place a category shows its emoji and colour, because this is where you choose them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@color/bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="9dp" android:background="@drawable/row_ripple">
+        <TextView android:id="@+id/tv_emoji" style="@style/IconTile" android:layout_marginEnd="10dp"/>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-            <TextView android:id="@+id/tv_name" style="@style/Text.BodyBold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
-                <View android:id="@+id/color_dot" android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/dot"/>
-                <TextView android:id="@+id/tv_badge" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp" android:text="@string/default_badge" android:textSize="11sp"/>
+            <TextView android:id="@+id/tv_name" style="@style/Text.Name" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
+                <View android:id="@+id/color_dot" android:layout_width="14dp" android:layout_height="4dp" android:background="@drawable/dot"/>
+                <TextView android:id="@+id/tv_badge" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="@string/default_badge" android:textSize="10sp" android:letterSpacing="0.04"/>
             </LinearLayout>
         </LinearLayout>
-        <ImageButton android:id="@+id/btn_edit" android:layout_width="36dp" android:layout_height="36dp" android:src="@drawable/ic_edit"
-            android:background="?attr/selectableItemBackgroundBorderless" app:tint="@color/text_secondary" android:contentDescription="@string/edit_category"/>
-        <ImageButton android:id="@+id/btn_delete" android:layout_width="36dp" android:layout_height="36dp" android:src="@drawable/ic_delete"
-            android:background="?attr/selectableItemBackgroundBorderless" app:tint="@color/expense" android:contentDescription="@string/delete"/>
+        <ImageButton android:id="@+id/btn_edit" style="@style/IconButton" android:src="@drawable/ic_edit" app:tint="@color/text_secondary" android:contentDescription="@string/edit_category"/>
+        <ImageButton android:id="@+id/btn_delete" style="@style/IconButton" android:layout_marginEnd="-10dp" android:src="@drawable/ic_delete" app:tint="@color/expense" android:contentDescription="@string/delete"/>
     </LinearLayout>
-    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="54dp" android:background="@color/border"/>
+    <com.personal.financetracker.ui.common.DottedLineView style="@style/RowRule"/>
 </LinearLayout>

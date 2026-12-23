@@ -14,7 +14,6 @@ import com.personal.financetracker.databinding.ItemDateHeaderBinding
 import com.personal.financetracker.databinding.ItemPlannedBinding
 import com.personal.financetracker.ui.common.color
 import com.personal.financetracker.ui.common.pop
-import com.personal.financetracker.ui.common.tintTile
 import com.personal.financetracker.ui.common.visible
 import com.personal.financetracker.util.Formatters
 import java.util.concurrent.TimeUnit
@@ -53,7 +52,9 @@ class PlannedAdapter(
     private fun bind(b: ItemPlannedBinding, row: PlannedRow.Item) {
         val p = row.p
         val ctx = b.root.context
-        b.tvEmoji.text = p.categoryEmoji; b.tvEmoji.tintTile(p.categoryColor)
+        val date = java.util.Date(p.plannedDate)
+        b.tvDay.text = java.text.SimpleDateFormat("d", java.util.Locale.getDefault()).format(date)
+        b.tvMonth.text = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault()).format(date)
         b.tvTitle.text = p.note.ifBlank { p.categoryName }
         val today = Formatters.startOfDay(System.currentTimeMillis())
         val days = TimeUnit.MILLISECONDS.toDays(Formatters.startOfDay(p.plannedDate) - today).toInt()
@@ -64,14 +65,14 @@ class PlannedAdapter(
             days == 1 -> ctx.getString(R.string.tomorrow)
             else -> ctx.getString(R.string.in_days, days)
         }
-        b.tvSub.text = "$rel · ${Formatters.formatDate(p.plannedDate)} · ${p.categoryName}"
+        b.tvSub.text = if (p.note.isBlank()) rel else "$rel · ${p.categoryName}"
         b.tvSub.setTextColor(ctx.color(if (!p.isDone && days < 0) R.color.expense else R.color.text_muted))
         val isIncome = p.type == "income"
-        b.tvAmount.text = (if (isIncome) "+" else "−") + Formatters.formatAmount(p.amount)
+        b.tvAmount.text = (if (isIncome) "+" else "−") + Formatters.formatPlain(p.amount)
         b.tvAmount.setTextColor(ctx.color(if (isIncome) R.color.income else R.color.text_primary))
 
-        b.btnCheck.setImageResource(if (p.isDone) R.drawable.ic_check_circle else R.drawable.ic_circle)
-        ImageViewCompat.setImageTintList(b.btnCheck, ColorStateList.valueOf(ctx.color(if (p.isDone) R.color.accent else R.color.text_muted)))
+        b.btnCheck.setImageResource(if (p.isDone) R.drawable.ic_box_checked else R.drawable.ic_box)
+        ImageViewCompat.setImageTintList(b.btnCheck, ColorStateList.valueOf(ctx.color(R.color.text_primary)))
         b.root.alpha = if (p.isDone) 0.55f else 1f
         b.tvTitle.paintFlags = if (p.isDone) b.tvTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         else b.tvTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()

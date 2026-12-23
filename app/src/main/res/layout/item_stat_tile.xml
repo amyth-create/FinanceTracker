@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:orientation="vertical">
-    <TextView android:id="@+id/tv_value" style="@style/Text.BodyBold"
-        android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp"/>
-    <TextView android:id="@+id/tv_label" style="@style/Text.Muted"
-        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"/>
+<!-- A ledger line: label, dotted leader, figure. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom" android:baselineAligned="false" android:paddingVertical="7dp">
+    <TextView android:id="@+id/tv_label" style="@style/Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1"/>
+    <com.personal.financetracker.ui.common.DottedLineView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:layout_marginHorizontal="8dp" android:layout_marginBottom="4dp"/>
+    <TextView android:id="@+id/tv_value" style="@style/Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1"/>
 </LinearLayout>

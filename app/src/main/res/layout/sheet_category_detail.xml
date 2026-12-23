@@ -13,10 +13,10 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical">
             <TextView android:id="@+id/tv_emoji" style="@style/IconTile"
-                android:layout_width="48dp" android:layout_height="48dp" android:textSize="22sp" android:layout_marginEnd="14dp"/>
+                android:layout_marginEnd="10dp"/>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:id="@+id/tv_name" style="@style/Text.Section"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="18sp"/>
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
                 <TextView android:id="@+id/tv_period" style="@style/Text.Caption"
                     android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"/>
             </LinearLayout>
@@ -24,8 +24,9 @@
                 android:layout_width="wrap_content" android:layout_height="wrap_content"/>
         </LinearLayout>
 
+        <View style="@style/Rule" android:layout_marginTop="14dp"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:layout_marginTop="18dp">
+            android:orientation="vertical">
             <include android:id="@+id/stat_share" layout="@layout/item_stat_tile"/>
             <include android:id="@+id/stat_count" layout="@layout/item_stat_tile"/>
             <include android:id="@+id/stat_avg" layout="@layout/item_stat_tile"/>
@@ -34,7 +35,7 @@
 
         <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="22dp" android:text="@string/category_history"/>
-        <com.github.mikephil.charting.charts.BarChart android:id="@+id/chart_history"
+        <com.personal.financetracker.ui.common.InkBarChartView android:id="@+id/chart_history"
             android:layout_width="match_parent" android:layout_height="130dp" android:layout_marginTop="6dp"/>
 
         <TextView android:id="@+id/tv_tx_title" style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content"

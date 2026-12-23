@@ -128,13 +128,16 @@ object Analytics {
     fun cumulativeByDay(txs: List<Transaction>, p: Period, type: String, clampToToday: Boolean): List<Double> {
         val days = if (clampToToday) p.daysElapsed() else p.dayCount
         if (days <= 0) return emptyList()
-        val perDay = DoubleArray(p.dayCount)
-        inPeriod(txs, p).filter { it.type == type }.forEach {
-            val idx = p.dayIndexOf(it.date)
-            perDay[idx] += it.amount
-        }
+        val perDay = perDay(txs, p, type)
         var run = 0.0
         return (0 until days).map { run += perDay[it]; run }
+    }
+
+    /** Total of [type] on each day of the period; one entry per day, zero where nothing happened. */
+    fun perDay(txs: List<Transaction>, p: Period, type: String): List<Double> {
+        val perDay = DoubleArray(p.dayCount)
+        inPeriod(txs, p).filter { it.type == type }.forEach { perDay[p.dayIndexOf(it.date)] += it.amount }
+        return perDay.toList()
     }
 
     fun byWeekday(txs: List<Transaction>, p: Period, type: String): List<WeekdayStat> {

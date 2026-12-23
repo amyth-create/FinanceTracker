@@ -27,6 +27,7 @@ import com.personal.financetracker.data.PlannedPayment
 import com.personal.financetracker.databinding.DialogAddPlannedBinding
 import com.personal.financetracker.databinding.FragmentPlannedBinding
 import com.personal.financetracker.ui.common.dp
+import com.personal.financetracker.ui.common.heroAmount
 import com.personal.financetracker.ui.common.visible
 import com.personal.financetracker.util.Formatters
 import java.util.Calendar
@@ -81,8 +82,8 @@ class PlannedFragment : Fragment() {
             if (firstLoad) binding.rvPlanned.scheduleLayoutAnimation()
             val out = upcoming.filter { it.type == "expense" }.sumOf { it.amount }
             val inc = upcoming.filter { it.type == "income" }.sumOf { it.amount }
-            binding.tvPlannedTotal.text = Formatters.formatAmount(out)
-            binding.tvPlannedIncome.text = "+${Formatters.formatAmount(inc)}"
+            binding.tvPlannedTotal.text = heroAmount(Formatters.formatAmount(out))
+            binding.tvPlannedIncome.text = getString(R.string.expected_in, Formatters.formatPlain(inc))
             binding.tvPlannedIncome.visible(inc > 0)
             binding.tvPlannedCount.text = getString(R.string.planned_status_format, upcoming.size, done.size)
             binding.emptyState.visible(list.isEmpty())

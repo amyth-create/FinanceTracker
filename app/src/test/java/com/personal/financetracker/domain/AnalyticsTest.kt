@@ -135,4 +135,14 @@ class AnalyticsTest {
         assertEquals(2.5, Analytics.median(listOf(1.0, 4.0, 2.0, 3.0)), 0.001)
         assertEquals(0.0, Analytics.median(emptyList()), 0.001)
     }
+
+    @Test fun perDay_hasOneEntryPerDay_andSumsEachDay() {
+        val days = Analytics.perDay(txs, sep, TYPE_EXPENSE)
+        assertEquals(30, days.size)                 // September
+        assertEquals(100.0, days[1], 0.001)         // 2 Sep
+        assertEquals(50.0, days[2], 0.001)          // 3 Sep
+        assertEquals(850.0, days[4], 0.001)         // 5 Sep
+        assertEquals(0.0, days[0], 0.001)           // income on the 1st is not spending
+        assertEquals(1000.0, days.sum(), 0.001)
+    }
 }
