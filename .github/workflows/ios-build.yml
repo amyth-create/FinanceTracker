@@ -1,7 +1,8 @@
 name: iOS build
 
-# Compiles the iOS app for the simulator whenever its sources change, then runs it there with sample
-# data and saves screenshots to ios/screenshots on the same branch. No signing; nothing is published.
+# Compiles the iOS app for the simulator whenever its sources change. No signing; nothing is published.
+# When run by hand, or when the commit message contains [screenshots], it also runs the app in the
+# simulator on sample data and commits screenshots to ios/screenshots on the same branch.
 on:
   push:
     paths:
@@ -42,6 +43,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
       - name: Screenshots
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
         run: |
           set -e
           APP=$(find build/Build/Products -name FinanceTracker.app -maxdepth 2 | head -1)
@@ -90,6 +92,7 @@ jobs:
           shot dark_planned           -uiScreen planned
           ls -la "$OUT"
       - name: Save the screenshots to the branch
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

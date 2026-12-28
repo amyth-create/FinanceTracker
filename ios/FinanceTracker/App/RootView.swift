@@ -94,6 +94,7 @@ struct Page<Content: View>: View {
                     .padding(.bottom, bottomSpace)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.top, 1)   // keeps scrolled content from showing through the status bar
             .background(Ink.bg)
             .onAppear {
                 // Screenshots can ask to start at a section (see LaunchOptions).

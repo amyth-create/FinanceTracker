@@ -74,9 +74,9 @@ struct LedgerRow: View {
     var body: some View {
         let font: Font = strong ? .monoSemibold(large ? 15 : 13) : .mono(large ? 15 : 13)
         HStack(alignment: .lastTextBaseline, spacing: 8) {
-            Text(label).font(font).foregroundColor(Ink.ink).lineLimit(1)
-            DottedRule().offset(y: -3)
-            Text(value).font(font).foregroundColor(color).lineLimit(1)
+            Text(label).font(font).foregroundColor(Ink.ink).lineLimit(1).layoutPriority(1)
+            DottedRule().frame(minWidth: 12).offset(y: -3)
+            Text(value).font(font).foregroundColor(color).lineLimit(1).layoutPriority(2)
         }
         .padding(.vertical, 7)
     }
