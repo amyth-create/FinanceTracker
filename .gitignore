@@ -45,3 +45,8 @@ Thumbs.db
 # Personal financial data (do NOT publish)
 finance_history_full.csv
 *.xlsx
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/

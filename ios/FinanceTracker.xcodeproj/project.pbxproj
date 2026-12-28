@@ -1,0 +1,368 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		424A431FD5D3308C8D19A526 /* FinanceTrackerApp.swift */ = {isa = PBXBuildFile; fileRef = 6AF6B6250E6A7674AAFBCAD4 /* FinanceTrackerApp.swift */; };
+		7BB31220EA9BBA719A7E36FC /* RootView.swift */ = {isa = PBXBuildFile; fileRef = 1A99610D34143E65F384B354 /* RootView.swift */; };
+		F2FEDCA1A304B2EDCCF30B3E /* Charts.swift */ = {isa = PBXBuildFile; fileRef = 6B39E0B17FB032861B38C5E9 /* Charts.swift */; };
+		FA1A22658A6F68DDA079E98B /* Components.swift */ = {isa = PBXBuildFile; fileRef = 3788E58910276A39B9CA6870 /* Components.swift */; };
+		CD2BD5F366947286353D1F41 /* Theme.swift */ = {isa = PBXBuildFile; fileRef = 925243FA5D4CABD2F13584EE /* Theme.swift */; };
+		5FB80F381E7F88F56F303F27 /* Analytics.swift */ = {isa = PBXBuildFile; fileRef = A1A75E3FBD1C702706CCB359 /* Analytics.swift */; };
+		BFC5B76030A0361FC35EAC24 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = F0BA8560C0F696B3B6BF70E5 /* Formatters.swift */; };
+		13A8B7CB00A268B800F1207B /* Models.swift */ = {isa = PBXBuildFile; fileRef = 91ACD19C4A10C2647268691F /* Models.swift */; };
+		5BA047BCDFC34185DA79DFB3 /* Period.swift */ = {isa = PBXBuildFile; fileRef = 4ABCC0B316C3A1AF77C39F58 /* Period.swift */; };
+		4849720DBBE5F38B703401D7 /* Store.swift */ = {isa = PBXBuildFile; fileRef = 1EADF8E56BB790C96067EF06 /* Store.swift */; };
+		E6CF1AAFB64443FE9A63FC2D /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = 8955556998866255AB19E84F /* Assets.xcassets */; };
+		8FF380C31DB39E1B68AD58D7 /* mono.ttf */ = {isa = PBXBuildFile; fileRef = 7E1FF9AA0D8423D312CCC342 /* mono.ttf */; };
+		AC8A75A6459148B17FC7BE62 /* mono_medium.ttf */ = {isa = PBXBuildFile; fileRef = B0425C26D97C79AF37FB8196 /* mono_medium.ttf */; };
+		9226316AC636B1E07E0AAAB2 /* mono_semibold.ttf */ = {isa = PBXBuildFile; fileRef = 2D6138CC0CACC0C3638D7C77 /* mono_semibold.ttf */; };
+		244C2EB77EE8242F4B666776 /* serif.ttf */ = {isa = PBXBuildFile; fileRef = F9314C641883BA3CB4C2BA0B /* serif.ttf */; };
+		9E06B4B69C878D5CBFF8E3F2 /* serif_italic.ttf */ = {isa = PBXBuildFile; fileRef = F4DA703E56478F7FFC1D5139 /* serif_italic.ttf */; };
+		CF85E196ABE5015C62301C7D /* ActivityView.swift */ = {isa = PBXBuildFile; fileRef = F43AD16F3C8CBF5135226CD8 /* ActivityView.swift */; };
+		F9A815484C78617338C5D9ED /* CategoryDetailView.swift */ = {isa = PBXBuildFile; fileRef = 4E6470A009BDB37F0641FFB8 /* CategoryDetailView.swift */; };
+		89B1B19F21E2D0699EB95A6D /* EntryFormView.swift */ = {isa = PBXBuildFile; fileRef = EF527AD8CC4F23CCBAE602D2 /* EntryFormView.swift */; };
+		96EF7BB98E37412A484FB054 /* HomeView.swift */ = {isa = PBXBuildFile; fileRef = 32DEDAB5220638C85A0A45DE /* HomeView.swift */; };
+		69CCDAD0828BE9422BB8FDB1 /* PlannedView.swift */ = {isa = PBXBuildFile; fileRef = 58075CD0BA924DEF44DD2298 /* PlannedView.swift */; };
+		E5DEA21CA7E52EB96DA28243 /* ReportsView.swift */ = {isa = PBXBuildFile; fileRef = 669DB1E1373FD15C232CF54D /* ReportsView.swift */; };
+		0DC19AA4CE5EF84F5773EDDF /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = 7FA2C11AF062D957B12C445A /* SettingsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		6AF6B6250E6A7674AAFBCAD4 /* FinanceTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceTrackerApp.swift; sourceTree = "<group>"; };
+		1A99610D34143E65F384B354 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		6B39E0B17FB032861B38C5E9 /* Charts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charts.swift; sourceTree = "<group>"; };
+		3788E58910276A39B9CA6870 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		925243FA5D4CABD2F13584EE /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A1A75E3FBD1C702706CCB359 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
+		F0BA8560C0F696B3B6BF70E5 /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
+		91ACD19C4A10C2647268691F /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		4ABCC0B316C3A1AF77C39F58 /* Period.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Period.swift; sourceTree = "<group>"; };
+		1EADF8E56BB790C96067EF06 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		8955556998866255AB19E84F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7E1FF9AA0D8423D312CCC342 /* mono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = mono.ttf; sourceTree = "<group>"; };
+		B0425C26D97C79AF37FB8196 /* mono_medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = mono_medium.ttf; sourceTree = "<group>"; };
+		2D6138CC0CACC0C3638D7C77 /* mono_semibold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = mono_semibold.ttf; sourceTree = "<group>"; };
+		F9314C641883BA3CB4C2BA0B /* serif.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = serif.ttf; sourceTree = "<group>"; };
+		F4DA703E56478F7FFC1D5139 /* serif_italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = serif_italic.ttf; sourceTree = "<group>"; };
+		F43AD16F3C8CBF5135226CD8 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
+		4E6470A009BDB37F0641FFB8 /* CategoryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryDetailView.swift; sourceTree = "<group>"; };
+		EF527AD8CC4F23CCBAE602D2 /* EntryFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryFormView.swift; sourceTree = "<group>"; };
+		32DEDAB5220638C85A0A45DE /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		58075CD0BA924DEF44DD2298 /* PlannedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedView.swift; sourceTree = "<group>"; };
+		669DB1E1373FD15C232CF54D /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
+		7FA2C11AF062D957B12C445A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F5BF48AA40CAD7891EB709FC /* FinanceTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FinanceTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C18F88D444D8FE65E18D39E9 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4EAE695AD1F489F78EA3E1C6 /* main */ = {
+			isa = PBXGroup;
+			children = (
+				43A55BAD9999824DDEA2B77B /* FinanceTracker */,
+				1D5F545FBA1B7116946BB4C6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1D5F545FBA1B7116946BB4C6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F5BF48AA40CAD7891EB709FC /* FinanceTracker.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		43A55BAD9999824DDEA2B77B /* FinanceTracker */ = {
+			isa = PBXGroup;
+			children = (
+				1643B014DA778FE1C0970403 /* App */,
+				427C879D454059EAC0230D44 /* Design */,
+				124AA3415A688449C02F9A01 /* Model */,
+				46424F0934E45EEAAA2CF4D6 /* Resources */,
+				B417D347D636349203C6AE33 /* Screens */,
+			);
+			path = FinanceTracker;
+			sourceTree = "<group>";
+		};
+		1643B014DA778FE1C0970403 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6AF6B6250E6A7674AAFBCAD4 /* FinanceTrackerApp.swift */,
+				1A99610D34143E65F384B354 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		427C879D454059EAC0230D44 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				6B39E0B17FB032861B38C5E9 /* Charts.swift */,
+				3788E58910276A39B9CA6870 /* Components.swift */,
+				925243FA5D4CABD2F13584EE /* Theme.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		124AA3415A688449C02F9A01 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				A1A75E3FBD1C702706CCB359 /* Analytics.swift */,
+				F0BA8560C0F696B3B6BF70E5 /* Formatters.swift */,
+				91ACD19C4A10C2647268691F /* Models.swift */,
+				4ABCC0B316C3A1AF77C39F58 /* Period.swift */,
+				1EADF8E56BB790C96067EF06 /* Store.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		46424F0934E45EEAAA2CF4D6 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8955556998866255AB19E84F /* Assets.xcassets */,
+				67500E409014D0B5FBDD33F3 /* Fonts */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		67500E409014D0B5FBDD33F3 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				7E1FF9AA0D8423D312CCC342 /* mono.ttf */,
+				B0425C26D97C79AF37FB8196 /* mono_medium.ttf */,
+				2D6138CC0CACC0C3638D7C77 /* mono_semibold.ttf */,
+				F9314C641883BA3CB4C2BA0B /* serif.ttf */,
+				F4DA703E56478F7FFC1D5139 /* serif_italic.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		B417D347D636349203C6AE33 /* Screens */ = {
+			isa = PBXGroup;
+			children = (
+				F43AD16F3C8CBF5135226CD8 /* ActivityView.swift */,
+				4E6470A009BDB37F0641FFB8 /* CategoryDetailView.swift */,
+				EF527AD8CC4F23CCBAE602D2 /* EntryFormView.swift */,
+				32DEDAB5220638C85A0A45DE /* HomeView.swift */,
+				58075CD0BA924DEF44DD2298 /* PlannedView.swift */,
+				669DB1E1373FD15C232CF54D /* ReportsView.swift */,
+				7FA2C11AF062D957B12C445A /* SettingsView.swift */,
+			);
+			path = Screens;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* FinanceTracker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF064009BFBAE8E986428C4F;
+			buildPhases = (
+				C4D5163706E5908DC9E032F3 /* Sources */,
+				C18F88D444D8FE65E18D39E9 /* Frameworks */,
+				4FDAD6DB49035FA75C21467D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FinanceTracker;
+			productName = FinanceTracker;
+			productReference = F5BF48AA40CAD7891EB709FC /* FinanceTracker.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = A1806D8FE767B99D399E13F3;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4EAE695AD1F489F78EA3E1C6;
+			productRefGroup = 1D5F545FBA1B7116946BB4C6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* FinanceTracker */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4FDAD6DB49035FA75C21467D = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6CF1AAFB64443FE9A63FC2D /* Assets.xcassets */,
+				8FF380C31DB39E1B68AD58D7 /* mono.ttf */,
+				AC8A75A6459148B17FC7BE62 /* mono_medium.ttf */,
+				9226316AC636B1E07E0AAAB2 /* mono_semibold.ttf */,
+				244C2EB77EE8242F4B666776 /* serif.ttf */,
+				9E06B4B69C878D5CBFF8E3F2 /* serif_italic.ttf */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C4D5163706E5908DC9E032F3 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				424A431FD5D3308C8D19A526 /* FinanceTrackerApp.swift */,
+				7BB31220EA9BBA719A7E36FC /* RootView.swift */,
+				F2FEDCA1A304B2EDCCF30B3E /* Charts.swift */,
+				FA1A22658A6F68DDA079E98B /* Components.swift */,
+				CD2BD5F366947286353D1F41 /* Theme.swift */,
+				5FB80F381E7F88F56F303F27 /* Analytics.swift */,
+				BFC5B76030A0361FC35EAC24 /* Formatters.swift */,
+				13A8B7CB00A268B800F1207B /* Models.swift */,
+				5BA047BCDFC34185DA79DFB3 /* Period.swift */,
+				4849720DBBE5F38B703401D7 /* Store.swift */,
+				CF85E196ABE5015C62301C7D /* ActivityView.swift */,
+				F9A815484C78617338C5D9ED /* CategoryDetailView.swift */,
+				89B1B19F21E2D0699EB95A6D /* EntryFormView.swift */,
+				96EF7BB98E37412A484FB054 /* HomeView.swift */,
+				69CCDAD0828BE9422BB8FDB1 /* PlannedView.swift */,
+				E5DEA21CA7E52EB96DA28243 /* ReportsView.swift */,
+				0DC19AA4CE5EF84F5773EDDF /* SettingsView.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		B9770C29D15F3BE4ABFE3F21 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		77386911F97D09C9A435ADCB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		320176E9F58FF63CF3623372 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Finance Tracker";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.amyth-create.financetracker";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D2D5A23593CBC9AE9B055747 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Finance Tracker";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.amyth-create.financetracker";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1806D8FE767B99D399E13F3 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B9770C29D15F3BE4ABFE3F21 /* Debug */,
+				77386911F97D09C9A435ADCB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF064009BFBAE8E986428C4F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				320176E9F58FF63CF3623372 /* Debug */,
+				D2D5A23593CBC9AE9B055747 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
