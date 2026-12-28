@@ -15,7 +15,7 @@ import com.personal.financetracker.R
 import com.personal.financetracker.data.Transaction
 import com.personal.financetracker.databinding.FragmentReportsBinding
 import com.personal.financetracker.databinding.ItemCategoryRowBinding
-import com.personal.financetracker.databinding.ItemRankBinding
+import com.personal.financetracker.databinding.ItemSimpleRowBinding
 import com.personal.financetracker.databinding.ItemStatTileBinding
 import com.personal.financetracker.databinding.ItemTransactionBinding
 import com.personal.financetracker.databinding.SectionBreakdownBinding
@@ -27,7 +27,7 @@ import com.personal.financetracker.util.Formatters
 import kotlin.math.abs
 
 /**
- * Reports, drawn as a printed statement. Spending and Income share one layout (a figure, its change,
+ * Reports. Spending and Income share one layout (a ring of the categories around the total, its change,
  * a trend, a comparison table and the detail behind it); Cash flow is an income statement with the
  * flow diagram, in-and-out bars and the balance underneath.
  */
@@ -69,6 +69,9 @@ class ReportsFragment : Fragment() {
         bd.chartTrend.valueFormatter = chartFigure
         bd.chartWeekday.valueFormatter = chartFigure
         bd.chartPace.scaleFormatter = ::scaleLabel
+        bd.chartPace.warm = true
+        bd.ring.onSegmentSelected = { showRingSelection(it) }
+        bd.ringCenter.setOnClickListener { bd.ring.select(-1); showRingSelection(-1) }
         cf.chartCashflow.showValues = false
         cf.chartBalance.showScale = false
 
@@ -130,6 +133,38 @@ class ReportsFragment : Fragment() {
         }
     }
 
+    /** A pill that says something good (mint), bad (coral) or neither (plain glass). */
+    private fun pill(tv: android.widget.TextView, text: CharSequence, good: Boolean?) {
+        tv.text = text
+        when (good) {
+            true -> tv.tintPill(R.color.income)
+            false -> tv.tintPill(R.color.expense, R.color.expense_ink)
+            null -> { tv.backgroundTintList = ColorStateList.valueOf(requireContext().color(R.color.glass_strong)); tv.setTextColor(requireContext().color(R.color.text_primary)) }
+        }
+    }
+
+    // The ring on Spending and Income: what its middle shows when nothing is selected
+    private var ringCats: List<CategoryStat> = emptyList()
+    private var ringTotal = 0.0
+    private var ringLabel = ""
+    private var ringCount = ""
+    private var ringNoun = ""
+
+    private fun showRingSelection(index: Int) {
+        val c = ringCats.getOrNull(index)
+        bd.tvRingEmoji.visible(c != null)
+        if (c != null) {
+            bd.tvRingEmoji.text = c.emoji
+            bd.tvTotalLabel.text = c.name
+            bd.tvTotal.text = heroAmount(Formatters.formatAmount(c.amount))
+            bd.tvCount.text = "${Formatters.formatPctPlain(c.share)} of $ringNoun"
+        } else {
+            bd.tvTotalLabel.text = ringLabel
+            bd.tvTotal.countTo(ringTotal) { heroAmount(Formatters.formatAmount(it)) }
+            bd.tvCount.text = ringCount
+        }
+    }
+
     /** "↑ +151,56 (+11%)", coloured by whether the direction is good news. */
     private fun deltaText(diff: Double, pct: Double?): String =
         "${if (diff >= 0) "↑" else "↓"} ${Formatters.formatSignedPlain(diff)}" + (pct?.let { " (${Formatters.formatPct(it)})" } ?: "")
@@ -145,25 +180,28 @@ class ReportsFragment : Fragment() {
         val count = if (isExpense) s.expenseCount else s.incomeCount
         val cats = if (isExpense) d.spendingCats else d.incomeCats
 
-        bd.tvTotalLabel.text = getString(if (isExpense) R.string.total_spent else R.string.total_income)
-        bd.tvCount.text = resources.getQuantityString(R.plurals.transaction_count, count, count)
-        bd.tvTotal.countTo(total) { heroAmount(Formatters.formatAmount(it)) }
+        // The ring: every category as a share of the total
+        ringCats = cats; ringTotal = total
+        ringLabel = getString(if (isExpense) R.string.total_spent else R.string.total_income)
+        ringCount = resources.getQuantityString(R.plurals.transaction_count, count, count)
+        ringNoun = getString(if (isExpense) R.string.spending else R.string.income).lowercase()
+        bd.ring.setData(cats.map { RingChartView.Segment(it.amount.toFloat(), parseColor(it.color)) }, cats.sumOf { it.amount }.toFloat())
+        showRingSelection(-1)
 
         val diff = total - cmpTotal
         when {
-            cmpTotal == 0.0 && total == 0.0 -> { bd.tvDelta.text = "—"; bd.tvDeltaSub.text = "nothing to compare"; bd.tvDelta.setTextColor(ctx.color(R.color.text_muted)) }
-            diff == 0.0 -> { bd.tvDelta.text = "No change"; bd.tvDeltaSub.text = "vs ${d.comparePeriod.mediumLabel}"; bd.tvDelta.setTextColor(ctx.color(R.color.text_muted)) }
+            cmpTotal == 0.0 && total == 0.0 -> { pill(bd.tvDelta, "—", null); bd.tvDeltaSub.text = "nothing to compare" }
+            diff == 0.0 -> { pill(bd.tvDelta, "No change", null); bd.tvDeltaSub.text = "vs ${d.comparePeriod.mediumLabel}" }
             else -> {
-                bd.tvDelta.text = deltaText(diff, Analytics.pctChange(total, cmpTotal))
-                bd.tvDelta.applyDeltaColor(diff, higherIsGood = !isExpense)
-                bd.tvDeltaSub.text = "vs ${d.comparePeriod.mediumLabel} · ${Formatters.formatPlain(cmpTotal)}"
+                pill(bd.tvDelta, deltaText(diff, Analytics.pctChange(total, cmpTotal)), good = (diff > 0) != isExpense)
+                bd.tvDeltaSub.text = "vs ${d.comparePeriod.mediumLabel}"
             }
         }
 
         bd.statPerDay.set(getString(R.string.per_day).replaceFirstChar { it.uppercase() },
             Formatters.formatPlain(if (isExpense) s.avgExpensePerDay else s.income / s.period.daysElapsed().coerceAtLeast(1)))
         bd.statPerTx.set(getString(R.string.per_entry), Formatters.formatPlain(if (isExpense) s.avgExpensePerTx else s.avgIncomePerTx))
-        if (isExpense && d.period.isCurrent()) bd.statCount.set(getString(R.string.on_pace_for, d.period.noun), Formatters.formatPlain(s.projectedExpense))
+        if (isExpense && d.period.isCurrent()) bd.statCount.set(getString(R.string.on_pace), Formatters.formatPlain(s.projectedExpense))
         else bd.statCount.set(getString(R.string.entries), count.toString())
 
         bd.tvProse.text = finding(d, cats, total, cmpTotal, count, isExpense)
@@ -217,10 +255,10 @@ class ReportsFragment : Fragment() {
         val pts = d.trend
         val avg = if (isExpense) d.avgExpenseBefore else d.avgIncomeBefore
         bd.tvTrendSub.text = "last ${pts.size} ${d.period.noun}s"
-        bd.tvTrendAvg.text = avg?.let { "· · · avg ${Formatters.formatChart(it)}" } ?: ""
+        bd.tvTrendAvg.text = avg?.let { "· · ·  avg ${Formatters.formatChart(it)}" } ?: ""
         val value = { p: TrendPoint -> if (isExpense) p.expense else p.income }
         bd.chartTrend.average = avg?.toFloat()
-        bd.chartTrend.bars = pts.mapIndexed { i, p -> InkBarChartView.Bar(p.period.shortLabel, value(p).toFloat(), solid = i == pts.lastIndex) }
+        bd.chartTrend.bars = pts.mapIndexed { i, p -> BarChartView.Bar(p.period.shortLabel, value(p).toFloat(), solid = i == pts.lastIndex) }
         trendPick = -1
         bd.tvTrendCap.text = getString(R.string.trend_hint)
         // First tap prints the figure; tapping the caption opens that period.
@@ -255,6 +293,9 @@ class ReportsFragment : Fragment() {
         val max = cats.maxOfOrNull { it.amount } ?: 0.0
         cats.forEach { c ->
             val row = ItemCategoryRowBinding.inflate(layoutInflater, bd.llCategories, false)
+            val tint = parseColor(c.color)
+            row.dot.backgroundTintList = ColorStateList.valueOf(tint)
+            row.bar.barColor = tint
             row.tvName.text = c.name
             row.tvAmount.text = Formatters.formatPlain(c.amount)
             row.tvPrev.text = if (c.compareAmount > 0) Formatters.formatPlain(c.compareAmount) else "—"
@@ -305,7 +346,7 @@ class ReportsFragment : Fragment() {
 
     private fun renderWeekday(d: ReportData) {
         val maxI = d.weekdays.indices.maxByOrNull { d.weekdays[it].average } ?: -1
-        bd.chartWeekday.bars = d.weekdays.mapIndexed { i, w -> InkBarChartView.Bar(w.label, w.average.toFloat(), solid = i == maxI) }
+        bd.chartWeekday.bars = d.weekdays.mapIndexed { i, w -> BarChartView.Bar(w.label, w.average.toFloat(), solid = i == maxI) }
         val top = d.weekdays.getOrNull(maxI)
         bd.tvWeekdayNote.visible(top != null && top.average > 0)
         if (top != null) {
@@ -319,20 +360,21 @@ class ReportsFragment : Fragment() {
     private fun renderNotes(notes: List<NoteStat>) {
         bd.llNotes.removeAllViews()
         notes.forEachIndexed { i, n ->
-            val row = ItemRankBinding.inflate(layoutInflater, bd.llNotes, false)
-            row.tvRank.text = (i + 1).toString()
+            val row = ItemSimpleRowBinding.inflate(layoutInflater, bd.llNotes, false)
+            row.tvEmoji.text = n.emoji
             row.tvTitle.text = n.label
             row.tvSub.text = resources.getQuantityString(R.plurals.transaction_count, n.count, n.count)
-            row.tvAmount.text = Formatters.formatPlain(n.amount)
+            row.tvAmount.text = Formatters.formatAmount(n.amount)
+            row.divider.visible(i < notes.lastIndex)
             bd.llNotes.addView(row.root)
         }
     }
 
     private fun renderLargest(list: List<Transaction>) {
         bd.llLargest.removeAllViews()
-        list.forEach { tx ->
+        list.forEachIndexed { i, tx ->
             val row = ItemTransactionBinding.inflate(layoutInflater, bd.llLargest, false)
-            TransactionRow.bind(row, tx, showDate = true, showDivider = true)
+            TransactionRow.bind(row, tx, showDate = true, showDivider = i < list.lastIndex)
             row.root.setOnClickListener { openTransaction(tx) }
             bd.llLargest.addView(row.root)
         }
@@ -344,14 +386,13 @@ class ReportsFragment : Fragment() {
 
     // ---------- Cash flow ----------
 
-    private fun ledgerLine(parent: LinearLayout, label: String, value: Double) {
+    private fun ledgerLine(parent: LinearLayout, c: CategoryStat) {
         val row = ItemStatTileBinding.inflate(layoutInflater, parent, false)
-        row.set(label, Formatters.formatPlain(value))
+        row.set(c.name, Formatters.formatPlain(c.amount), dotColor = parseColor(c.color))
         parent.addView(row.root)
     }
 
     private fun renderCashFlow(d: ReportData) {
-        val ctx = requireContext()
         val s = d.summary; val c = d.compareSummary
         cf.tvDay.text = dayLine(d.period)
         cf.tvNet.countTo(s.net) { heroAmount(Formatters.formatSigned(it)) }
@@ -361,27 +402,23 @@ class ReportsFragment : Fragment() {
         cf.tvNetDelta.text = "${deltaText(netDiff, null)} vs ${d.comparePeriod.mediumLabel}"
         cf.tvNetDelta.applyDeltaColor(netDiff, higherIsGood = true)
 
-        // The stamp: saved or overspent
+        // The verdict: saved or overspent
         val rate = s.savingsRate
-        val good = rate != null && rate >= 0
-        cf.tvSavings.text = when {
+        pill(cf.tvSavings, when {
             rate == null -> "No income recorded"
             rate >= 0 -> "Saved ${Formatters.formatPctPlain(rate)} of income"
             else -> "Overspent by ${Formatters.formatPctPlain(-rate)}"
-        }
-        val stamp = ctx.color(if (good) R.color.income else R.color.expense)
-        cf.tvSavings.setTextColor(stamp)
-        cf.tvSavings.backgroundTintList = ColorStateList.valueOf(stamp)
+        }, good = rate?.let { it >= 0 })
 
         // Income statement
         cf.tvStatementPeriod.text = d.period.label
         cf.llIncomeLines.removeAllViews(); cf.llSpendingLines.removeAllViews()
-        d.incomeCats.forEach { ledgerLine(cf.llIncomeLines, it.name, it.amount) }
-        d.spendingCats.forEach { ledgerLine(cf.llSpendingLines, it.name, it.amount) }
+        d.incomeCats.forEach { ledgerLine(cf.llIncomeLines, it) }
+        d.spendingCats.forEach { ledgerLine(cf.llSpendingLines, it) }
         cf.rowTotalIncome.set(getString(R.string.total_income), Formatters.formatPlain(s.income), strong = true, colorRes = R.color.income)
         cf.rowTotalSpending.set(getString(R.string.total_spending), Formatters.formatPlain(s.expense), strong = true)
         cf.rowNetSaved.set(getString(if (s.net >= 0) R.string.net_saved else R.string.net_overspent), Formatters.formatSignedPlain(s.net),
-            strong = true, colorRes = if (s.net >= 0) R.color.income else R.color.expense, large = true)
+            strong = true, colorRes = if (s.net >= 0) R.color.income else R.color.expense_ink, large = true)
 
         // Flow
         cf.sankey.data = d.sankey
@@ -401,7 +438,7 @@ class ReportsFragment : Fragment() {
         val pts = d.cashFlow
         cf.tvCashSub.text = "last ${pts.size} ${d.period.noun}s"
         val hint = "Tap a pair to read that ${d.period.noun}"
-        cf.chartCashflow.bars = pts.mapIndexed { i, p -> InkBarChartView.Bar(p.period.shortLabel, p.income.toFloat(), p.expense.toFloat(), solid = i == pts.lastIndex) }
+        cf.chartCashflow.bars = pts.mapIndexed { i, p -> BarChartView.Bar(p.period.shortLabel, p.income.toFloat(), p.expense.toFloat(), solid = i == pts.lastIndex) }
         cf.tvCashDetail.text = hint
         cf.chartCashflow.onBarSelected = { i ->
             cf.tvCashDetail.text = pts.getOrNull(i)?.let {

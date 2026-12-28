@@ -7,10 +7,10 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 ---
 
 <p align="center">
-  <img src="docs/screenshots/light_home.png" width="200" alt="Home">&nbsp;
-  <img src="docs/screenshots/light_reports.png" width="200" alt="Reports: spending">&nbsp;
-  <img src="docs/screenshots/light_cashflow_2.png" width="200" alt="Reports: cash flow">&nbsp;
-  <img src="docs/screenshots/dark_home.png" width="200" alt="Home in dark mode">
+  <img src="docs/screenshots/home.png" width="200" alt="Home">&nbsp;
+  <img src="docs/screenshots/reports.png" width="200" alt="Reports: spending">&nbsp;
+  <img src="docs/screenshots/cashflow_2.png" width="200" alt="Reports: cash flow">&nbsp;
+  <img src="docs/screenshots/planned.png" width="200" alt="Planned">
 </p>
 
 ## Download
@@ -21,19 +21,19 @@ Upgrading from v1.x: the phone will refuse to install v2.0 over it, because the 
 
 ## Features
 
-- **Home** — the month as a statement: the net for the period as one large figure, a ledger of income, spent, net and total balance, a **day-by-day strip** of spending (tap a day to read it), and a sentence that says what the numbers mean ("You are spending about 54,17 € a day. At this pace December closes at 1.679,38 €, 11% above November."). Below it: where the money went, **planned payments coming up**, **recurring payments the app detected**, and the latest entries.
+- **Home** — the month as a ring: what is left sits in the middle, and each category is a segment sized by its share of income, so the empty part of the ring is the money not spent (tap a segment or its chip to read it). Under it: income and spent, a **forecast** of where the month closes at this pace against last month, your total balance, **planned payments coming up**, **recurring payments the app detected**, and the latest entries.
 - **Add / edit an entry** — Expense or Income, a large amount field, category chips, quick date chips (Today / Yesterday / Pick…), an optional note, and delete when editing.
 - **Activity** — the full history under day headings with each day's net, **search** by note or category, All / Expenses / Income, tap to edit and **swipe left to delete, with undo**. CSV export and import are in the ⋮ menu.
 - **Reports** — built around a period and a comparison:
-  - **Period** — step through months with the ← → links; tap the period name to switch to **quarters or years**. Every figure is compared with the **previous period or the same period last year** (the "vs" link at the top right).
-  - **Spending / Income** — the total with its change, per-day and per-entry averages, and a one-sentence finding; a **trend** of the last six periods with an average line; a **comparison table** by category (this period, the comparison, the change, and a total); **pace** (cumulative spend by day against the comparison period, with a projection); **spending by weekday**; **top notes**; and the **largest entries**.
+  - **Period** — step through months with the ‹ › arrows; tap the period name to switch to **quarters or years**. Every figure is compared with the **previous period or the same period last year** (the "vs" capsule at the top right).
+  - **Spending / Income** — a ring of the categories around the total, its change, per-day and per-entry averages, and a one-sentence finding; a **trend** of the last six periods with an average line; a **comparison table** by category (this period, the comparison, the change, and a total); **pace** (cumulative spend by day against the comparison period, with a projection); **spending by weekday**; **top notes**; and the **largest entries**.
   - **Tap a category** for its share, count, average, change, a six-period history and every entry in it.
-  - **Cash flow** — net with the savings rate stamped on it, an **income statement**, a **flow diagram** from income sources to spending categories and what was saved, income against spending for the last 12 months, and your **balance over time**.
+  - **Cash flow** — net with the savings rate, an **income statement**, a **flow diagram** from income sources to spending categories and what was saved, income against spending for the last 12 months, and your **balance over time**.
 - **Planned** — note a future payment and **tick it when paid**; that records a real entry dated today. Relative due dates ("Tomorrow", "In 5 days", "Overdue"), swipe to delete with undo.
 - **Reminders** — a notification on the morning a planned payment is due (survives reboots).
 - **Settings** — manage categories (emoji, name and colour), export and import CSV.
-- **Light and dark** — follows the system setting. The app is drawn like a printed statement: paper and ink, a serif for words and a mono for figures, ruled lines instead of cards. The rules are in [`DESIGN.md`](DESIGN.md).
-- **Motion** — fade-through screen transitions, amounts that count up, bars and the flow diagram that sweep in, staggered rows. Everything respects the system animation-scale setting.
+- **Design** — "Aura": a black page with soft colour glowing behind glass cards, one typeface (Outfit), and each category in its own colour. There is one theme; the app is dark whatever the system setting. The rules are in [`DESIGN.md`](DESIGN.md).
+- **Motion** — fade-through screen transitions, amounts that count up, a ring, bars and a flow diagram that sweep in, staggered rows. Everything respects the system animation-scale setting.
 - **Offline** — everything is stored on the phone in `finance_tracker.db`; no internet permission, no ads, no tracking.
 - **iPhone** — a native SwiftUI version with the same design is in [`ios/`](ios/).
 
@@ -50,7 +50,7 @@ Upgrading from v1.x: the phone will refuse to install v2.0 over it, because the 
 | Navigation | AndroidX Navigation Component (single Activity, multiple Fragments) |
 | Persistence | Room 2.6.1 (SQLite) with KSP |
 | Async | Kotlin Coroutines |
-| Charts | Drawn by the app: `InkBarChartView`, `InkLineChartView`, `DayStripView`, `SankeyView` (no chart library) |
+| Charts | Drawn by the app: `RingChartView`, `BarChartView`, `LineChartView`, `SankeyView` (no chart library) |
 | Build | Gradle Kotlin DSL, AGP 8.2.2 |
 | Tests | JUnit 4 unit tests for the domain layer, and a Robolectric test that draws every screen (`./gradlew testDebugUnitTest`) |
 
@@ -58,7 +58,7 @@ Upgrading from v1.x: the phone will refuse to install v2.0 over it, because the 
 
 ## How to use the app
 
-Four tabs run along the bottom: **Home**, **Activity**, **Reports** and **Planned**. The **+ ENTRY** button on Home and Activity adds an entry; the gear on Home opens Settings. The screenshots show the light theme; the app follows the phone's light/dark setting (see [Dark mode](#dark-mode)).
+Four tabs sit in the floating bar at the bottom: **Home**, **Activity**, **Reports** and **Planned**. The round **+** in the middle of the bar adds an entry from any tab; the gear on Home opens Settings.
 
 Every screenshot here is drawn from the real screens on sample data by `ScreenshotTest`, so they match the code. To refresh them, see [Updating the screenshots](#updating-the-screenshots).
 
@@ -66,25 +66,24 @@ Every screenshot here is drawn from the real screens on sample data by `Screensh
 
 | | | |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/light_home.png" width="230"> | <img src="docs/screenshots/light_home_2.png" width="230"> | <img src="docs/screenshots/light_home_3.png" width="230"> |
-| The net, the ledger and the day strip | Where it went, and what is coming up | Recurring payments and latest entries |
+| <img src="docs/screenshots/home.png" width="230"> | <img src="docs/screenshots/home_2.png" width="230"> | <img src="docs/screenshots/home_3.png" width="230"> |
+| The ring, income and spent, the forecast | Balance, upcoming and recurring payments | Recurring payments and recent entries |
 
-- **← November** and **January →** under the title step through months.
-- The large figure is the month's **net** (income minus spending). The ledger under it lists **income**, **spent**, **net** and your all-time **total balance**.
-- **Spent per day** is one bar per day of the month, with a marker under today. **Tap a day** to read what was spent on it.
-- The sentence below says what the figures mean: your daily average, where the month closes at this pace, and how that compares with last month.
-- **Where it went** lists the biggest categories with their share; **Reports →** opens the full breakdown.
-- **Coming up** shows planned payments due in the next 30 days. **Recurring** appears when the same payment shows up in three or more months, with the usual amount and the next expected date.
-- **Latest entries** shows the last five; tap one to edit it.
+- The **‹** and **›** arrows beside the title step through months.
+- The figure in the ring is what is **left this month** (income minus spending), with the share of income spent under it. Each **segment** is a category, sized by its share of income; the empty part of the ring is what is left.
+- **Tap a segment**, or its chip under the ring, to read that category in the middle. Tap the middle to go back.
+- **Forecast** draws how spending has built up day by day and, dotted, where the month closes at this pace, with the change against last month.
+- **Upcoming** shows planned payments due in the next 30 days. **Recurring** appears when the same payment shows up in three or more months, with the usual amount and the next expected date.
+- **Recent** shows the last five entries; tap one to edit it.
 
 ### 2. Adding an entry
 
 | |
 |:--:|
-| <img src="docs/screenshots/light_add.png" width="230"> |
+| <img src="docs/screenshots/add.png" width="230"> |
 | New entry |
 
-1. Tap **+ ENTRY** on Home or Activity.
+1. Tap the **+** in the middle of the bottom bar.
 2. Choose **Expense** or **Income**.
 3. Type the **amount**.
 4. Tap a **category**. (Categories are managed in Settings, see below.)
@@ -98,7 +97,7 @@ Tapping an entry anywhere in the app opens the same screen to **edit** it; the b
 
 | | |
 |:--:|:--:|
-| <img src="docs/screenshots/light_activity.png" width="230"> | <img src="docs/screenshots/light_activity_search.png" width="230"> |
+| <img src="docs/screenshots/activity.png" width="230"> | <img src="docs/screenshots/activity_search.png" width="230"> |
 | Grouped by day, with each day's net | Search by note or category |
 
 - Entries sit under **day headings** with the day's net on the right.
@@ -108,24 +107,24 @@ Tapping an entry anywhere in the app opens the same screen to **edit** it; the b
 
 ### 4. Reports — where the money goes
 
-Reports are built around a period and a comparison. Step through periods with the **←** and **→** links; tap the **period name** between them to switch between **Month, Quarter and Year**. The **vs … ↕** link at the top right chooses what to compare against: the **previous period** or the **same period last year**. Every figure and chart on the tab uses that choice.
+Reports are built around a period and a comparison. Step through periods with the **‹** and **›** arrows; tap the **period name** between them to switch between **Month, Quarter and Year**. The **vs … ↕** capsule at the top right chooses what to compare against: the **previous period** or the **same period last year**. Every figure and chart on the tab uses that choice.
 
 #### Spending and Income
 
 | | | |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/light_reports.png" width="230"> | <img src="docs/screenshots/light_reports_2.png" width="230"> | <img src="docs/screenshots/light_reports_3.png" width="230"> |
-| Total, change, averages and the finding | Trend and the comparison table | Pace against the comparison period |
+| <img src="docs/screenshots/reports.png" width="230"> | <img src="docs/screenshots/reports_2.png" width="230"> | <img src="docs/screenshots/reports_3.png" width="230"> |
+| The ring, change, averages and the finding | Trend and the comparison table | Pace against the comparison period |
 
-- The top shows the **total** for the period, the **change** against the comparison period (red when spending went up, green when it went down), then **per day**, **per entry** and, for the current period, what you are **on pace** to spend.
+- The ring shows every category as a share of the **total**, which sits in the middle; tap a segment to read it. Under it is the **change** against the comparison period (coral when spending went up, mint when it went down), then **per day**, **per entry** and, for the current period, what you are **on pace** to spend.
 - The sentence under it names the biggest category, what is left without it, and the difference from the comparison period.
-- **Trend** shows the last six periods as bars, the current one solid, with a dotted line at the average. **Tap a bar** to read its figure; tap the caption to open that period.
+- **Trend** shows the last six periods as bars, the current one in the accent gradient, with a dotted line at the average. **Tap a bar** to read its figure; tap the caption to open that period.
 - **By category** is a table: this period, the comparison period and the change for each category, with a total. **Tap a row** to open that category.
-- **Pace** plots how spending built up day by day (solid) against the comparison period (dotted), and projects the rest of the period in red, so you can see early whether you are ahead or behind.
+- **Pace** plots how spending built up day by day (solid) against the comparison period (dotted), and projects the rest of the period in coral, so you can see early whether you are ahead or behind.
 
 | | | |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/light_reports_4.png" width="230"> | <img src="docs/screenshots/light_sheet_category.png" width="230"> | <img src="docs/screenshots/light_income.png" width="230"> |
+| <img src="docs/screenshots/reports_4.png" width="230"> | <img src="docs/screenshots/sheet_category.png" width="230"> | <img src="docs/screenshots/income.png" width="230"> |
 | Weekday, top notes, largest entries | A category in detail | The Income tab works the same way |
 
 - **By weekday** shows your average spend on each day of the week and names the most expensive one.
@@ -136,45 +135,37 @@ Reports are built around a period and a comparison. Step through periods with th
 
 | | | |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/light_cashflow.png" width="230"> | <img src="docs/screenshots/light_cashflow_2.png" width="230"> | <img src="docs/screenshots/light_cashflow_3.png" width="230"> |
+| <img src="docs/screenshots/cashflow.png" width="230"> | <img src="docs/screenshots/cashflow_2.png" width="230"> | <img src="docs/screenshots/cashflow_3.png" width="230"> |
 | Net, savings rate and the income statement | Where the income went | In and out, and the balance |
 
-- The top shows the **net** for the period and a stamp with your **savings rate**, or how far you overspent.
+- The top shows the **net** for the period and your **savings rate**, or how far you overspent.
 - **Income statement** lists every income source and every spending category, with totals and the net at the bottom.
-- **Where it went** is a flow diagram: income sources on the left run into spending categories on the right, with a green **Saved** band when you spent less than you earned.
-- **In and out** pairs income (outlined) with spending (solid) for the last 12 months; tap a pair for the figures. **Balance** shows your running balance over your whole history.
+- **Where it went** is a flow diagram: income sources on the left run into spending categories on the right, each in its category's colour, with a mint **Saved** band when you spent less than you earned.
+- **In and out** pairs income (mint) with spending (coral) for the last 12 months; tap a pair for the figures. **Balance** shows your running balance over your whole history.
 
 ### 5. Planned — future payments and reminders
 
 | | |
 |:--:|:--:|
-| <img src="docs/screenshots/light_planned.png" width="230"> | <img src="docs/screenshots/light_dialog_plan.png" width="230"> |
-| Upcoming payments; tick the box when paid | Plan a payment |
+| <img src="docs/screenshots/planned.png" width="230"> | <img src="docs/screenshots/dialog_plan.png" width="230"> |
+| Upcoming payments; tick the circle when paid | Plan a payment |
 
-1. Tap **+ PLAN** and fill in the amount, what it is for, the date and a category.
-2. The payment appears under **Upcoming** with a relative due date ("Tomorrow", "In 7 days", "Overdue"), and on Home under Coming up when it is within 30 days. The figure at the top is what is **still to pay**.
+1. Tap **+ Plan** at the top right and fill in the amount, what it is for, the date and a category.
+2. The payment appears under **Upcoming** with a relative due date ("Tomorrow", "In 7 days", "Overdue"), and on Home under Upcoming when it is within 30 days. The figure at the top is what is **still to pay**.
 3. On the morning of the due date you get a **notification** (allow notifications when asked; reminders survive a reboot).
-4. When you pay, **tick the box**. The app records a real entry dated today, so it shows in Activity and Reports. Untick to remove that entry again.
+4. When you pay, **tick the circle**. The app records a real entry dated today, so it shows in Activity and Reports. Untick to remove that entry again.
 5. Swipe a row left to delete it (with undo).
 
 ### 6. Settings — categories and data
 
 | | | |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/light_settings.png" width="230"> | <img src="docs/screenshots/light_categories.png" width="230"> | <img src="docs/screenshots/light_dialog_category.png" width="230"> |
+| <img src="docs/screenshots/settings.png" width="230"> | <img src="docs/screenshots/categories.png" width="230"> | <img src="docs/screenshots/dialog_category.png" width="230"> |
 | Settings | Categories | Emoji, name and colour |
 
-- **Categories**: switch between Expenses and Income, tap the pencil to change an emoji, name or colour, and use **+ Add category** for your own. Default categories can be edited but not deleted; your own can be deleted, and existing entries keep their label.
+- **Categories**: switch between Expenses and Income, tap the pencil to change an emoji, name or colour, and use **Add category** for your own. Default categories can be edited but not deleted; your own can be deleted, and existing entries keep their label.
 - **Export CSV** shares your full history as a `.csv` file (Date, Type, Amount, Category, Note) through the system share sheet.
 - **Import CSV** loads entries from a `.csv` in the same format; unknown categories are created for you and a summary says how many rows were imported or skipped.
-
-### Dark mode
-
-| | | | |
-|:--:|:--:|:--:|:--:|
-| <img src="docs/screenshots/dark_home.png" width="200"> | <img src="docs/screenshots/dark_reports.png" width="200"> | <img src="docs/screenshots/dark_cashflow_2.png" width="200"> | <img src="docs/screenshots/dark_planned.png" width="200"> |
-
-The app follows the system theme. Both palettes use the same colour names, so every screen adapts (see [`DESIGN.md`](DESIGN.md)).
 
 ---
 
@@ -194,7 +185,7 @@ Or open the folder in Android Studio and press Run. Requires JDK 17+ (Android St
 python3 design/update_screenshots.py                          # copies the ones this README uses into docs/screenshots
 ```
 
-No emulator is needed: the test renders the real layouts on the JVM with sample data, in light and dark. The list of screenshots the README uses is at the top of `design/update_screenshots.py`.
+No emulator is needed: the test renders the real layouts on the JVM with sample data. The list of screenshots the README uses is at the top of `design/update_screenshots.py`.
 
 ### iPhone
 
@@ -223,7 +214,7 @@ app/src/main/
 │   ├── notify/                     Planned-payment reminders (AlarmManager + boot receiver)
 │   ├── ui/
 │   │   ├── MainActivity.kt         Bottom nav host; hides nav on full-screen pages
-│   │   ├── common/                 PeriodPickerView, SegmentedControl, DottedLineView, RatioBarView, DayStripView, InkCharts, SankeyView, Prose, Anim helpers
+│   │   ├── common/                 AuraGlowView, RingChartView, Charts (bars, lines), SankeyView, PeriodPickerView, SegmentedControl, RatioBarView, Prose, Anim helpers
 │   │   ├── dashboard/              Home + ViewModel
 │   │   ├── transactions/           Activity list, adapters, search + swipe delete
 │   │   ├── add/                    Add/edit transaction
@@ -235,8 +226,7 @@ app/src/main/
 ├── res/
 │   ├── layout/                     Screens, report sections, list rows
 │   ├── drawable/                   Vector icons + shapes
-│   ├── values/                     light colors, dimens, strings, themes (typography + component styles)
-│   ├── values-night/               dark colors
+│   ├── values/                     colors (generated), dimens, strings, themes (typography + component styles)
 │   └── navigation/nav_graph.xml
 └── test/                           JUnit tests for Period and Analytics; ScreenshotTest draws every screen
 ```
@@ -254,7 +244,7 @@ Out of the box this renders amounts as Euros (€). Change the `Locale` to suit 
 
 **Default categories.** Edit `defaultExpenseCategories` and `defaultIncomeCategories` in `data/Category.kt`. They are seeded when the database is first created, so to re-seed wipe app data or uninstall and reinstall.
 
-**Theme & colours.** Colours are generated from `design/palettes/paper.json` by `python3 design/apply_palette.py paper` into `res/values/colors.xml` and `res/values-night/colors.xml` (same names, so every screen adapts automatically). Type, rule and component styles are in `res/values/themes.xml`, fonts in `res/font/`, animation timings in `ui/common/Anim.kt`. The rules for using them are in [`DESIGN.md`](DESIGN.md), with an interactive reference in `design/prototype/statement.html`.
+**Theme & colours.** Colours are generated from `design/palettes/aura.json` by `python3 design/apply_palette.py aura` into `res/values/colors.xml` (there is one theme, so no `values-night`). Type and component styles are in `res/values/themes.xml`, fonts in `res/font/`, animation timings in `ui/common/Anim.kt`. The rules for using them are in [`DESIGN.md`](DESIGN.md), with an interactive reference for Home in `design/prototype/aura.html`.
 
 ---
 
@@ -277,7 +267,7 @@ PRs and ideas welcome.
 - Built by Amyth, with Google Gemini as a coding assistant; v2 redesign with Claude
 - Report design informed by how Monarch Money, Copilot Money and YNAB present spending, cash flow and comparisons
 - Design system built with [open-design](https://github.com/nexu-io/open-design) (its redesign workflow and craft rules)
-- Icons from [Phosphor](https://phosphoricons.com) (MIT); typefaces Instrument Serif and IBM Plex Mono (SIL OFL), licences in `docs/licenses/`
+- Icons from [Phosphor](https://phosphoricons.com) (MIT); typeface Outfit (SIL OFL), licences in `docs/licenses/`
 
 ---
 

@@ -1,5 +1,6 @@
 package com.personal.financetracker.ui.planned
 
+import com.personal.financetracker.ui.common.groupBackground
 import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -20,7 +21,7 @@ import java.util.concurrent.TimeUnit
 
 sealed class PlannedRow {
     data class Header(val title: String, val count: Int) : PlannedRow()
-    data class Item(val p: PlannedPayment, val last: Boolean) : PlannedRow()
+    data class Item(val p: PlannedPayment, val first: Boolean, val last: Boolean) : PlannedRow()
 }
 
 class PlannedAdapter(
@@ -44,6 +45,7 @@ class PlannedAdapter(
         when (val row = getItem(position)) {
             is PlannedRow.Header -> (holder as HeaderVH).b.apply {
                 tvDate.text = row.title; tvTotal.text = row.count.toString()
+                tvTotal.setTextColor(root.context.color(R.color.text_muted))
             }
             is PlannedRow.Item -> bind((holder as ItemVH).b, row)
         }
@@ -66,14 +68,18 @@ class PlannedAdapter(
             else -> ctx.getString(R.string.in_days, days)
         }
         b.tvSub.text = if (p.note.isBlank()) rel else "$rel · ${p.categoryName}"
-        b.tvSub.setTextColor(ctx.color(if (!p.isDone && days < 0) R.color.expense else R.color.text_muted))
+        b.tvSub.setTextColor(ctx.color(if (!p.isDone && days < 0) R.color.expense_ink else R.color.text_muted))
         val isIncome = p.type == "income"
-        b.tvAmount.text = (if (isIncome) "+" else "−") + Formatters.formatPlain(p.amount)
+        b.tvAmount.text = Formatters.formatEntry(p.amount, isIncome)
         b.tvAmount.setTextColor(ctx.color(if (isIncome) R.color.income else R.color.text_primary))
 
-        b.btnCheck.setImageResource(if (p.isDone) R.drawable.ic_box_checked else R.drawable.ic_box)
-        ImageViewCompat.setImageTintList(b.btnCheck, ColorStateList.valueOf(ctx.color(R.color.text_primary)))
-        b.root.alpha = if (p.isDone) 0.55f else 1f
+        b.btnCheck.setImageResource(if (p.isDone) R.drawable.ic_check_circle else R.drawable.ic_circle)
+        ImageViewCompat.setImageTintList(b.btnCheck, ColorStateList.valueOf(ctx.color(if (p.isDone) R.color.accent else R.color.text_muted)))
+        // A group's rows are slices of one glass card; a paid row is dimmed, but its slice of the card is not
+        b.root.groupBackground(row.first, row.last)
+        val fade = if (p.isDone) 0.5f else 1f
+        val line = b.root.getChildAt(0) as ViewGroup
+        for (i in 0 until line.childCount) line.getChildAt(i).let { it.alpha = if (it === b.btnCheck) 1f else fade }
         b.tvTitle.paintFlags = if (p.isDone) b.tvTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         else b.tvTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         b.divider.visible(!row.last)

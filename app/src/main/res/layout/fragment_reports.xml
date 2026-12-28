@@ -1,29 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:fillViewport="true">
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:fillViewport="true">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.personal.financetracker.ui.common.AuraGlowView android:layout_width="match_parent" android:layout_height="700dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="10dp" android:paddingBottom="@dimen/nav_clearance">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="12dp" android:paddingBottom="40dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="@dimen/header_padding">
+                <TextView style="@style/Text.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/reports"/>
+                <!-- What this period is measured against; tap to change -->
+                <FrameLayout android:id="@+id/btn_compare" android:layout_width="wrap_content" android:layout_height="36dp" android:background="@drawable/glass_pill">
+                    <TextView android:id="@+id/tv_compare" style="@style/Text" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center" android:paddingHorizontal="14dp" android:textSize="13sp" android:textColor="@color/text_secondary"/>
+                </FrameLayout>
+            </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="40dp">
-            <TextView style="@style/Text.Overline" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/app_name" android:textColor="@color/text_primary"/>
-            <FrameLayout android:id="@+id/btn_compare" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/link_ripple">
-                <TextView android:id="@+id/tv_compare" style="@style/Text.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@null" android:textColor="@color/text_primary"/>
-            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="@dimen/screen_padding">
+                <com.personal.financetracker.ui.common.PeriodPickerView android:id="@+id/period_picker" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"/>
+                <com.personal.financetracker.ui.common.SegmentedControl android:id="@+id/tabs" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" app:segments="Spending|Income|Cash flow"/>
+
+                <include android:id="@+id/breakdown" layout="@layout/section_breakdown"/>
+                <include android:id="@+id/cashflow" layout="@layout/section_cashflow"/>
+
+                <LinearLayout android:id="@+id/empty_state" style="@style/Card" android:layout_marginTop="22dp" android:visibility="gone">
+                    <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/no_data_period"/>
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
-        <TextView style="@style/Text.Masthead" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/reports" android:layout_marginTop="2dp"/>
-        <com.personal.financetracker.ui.common.PeriodPickerView android:id="@+id/period_picker" android:layout_width="match_parent" android:layout_height="wrap_content" app:compact="true" android:gravity="center_vertical" android:layout_marginTop="2dp"/>
-        <View style="@style/Rule.Double" android:layout_marginTop="6dp"/>
-
-        <com.personal.financetracker.ui.common.SegmentedControl android:id="@+id/tabs" android:layout_width="match_parent" android:layout_height="wrap_content" app:segments="Spending|Income|Cash flow"/>
-
-        <include android:id="@+id/breakdown" layout="@layout/section_breakdown"/>
-        <include android:id="@+id/cashflow" layout="@layout/section_cashflow"/>
-
-        <LinearLayout android:id="@+id/empty_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="48dp" android:visibility="gone">
-            <TextView style="@style/Text.Prose" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/no_data_period"/>
-        </LinearLayout>
-
-        <TextView style="@style/Text.Overline" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/end_mark" android:letterSpacing="0.3" android:paddingTop="26dp"/>
-    </LinearLayout>
+    </FrameLayout>
 </androidx.core.widget.NestedScrollView>

@@ -1,0 +1,14 @@
+{
+  "name": "Aura",
+  "source": "the Aura direction (design/prototype/aura.html)",
+  "note": "Black, with soft colour glowing behind glass. One theme: the app is dark whatever the system setting.",
+  "launcher": {"bg": "#060912", "bar": "#F4F6FA", "accent": "#19D3B5"},
+  "colors": {
+    "bg": "#000000", "bg_card": "#12151D", "bg_elevated": "#1C2030",
+    "accent": "#5DE6B5", "on_accent": "#04110D", "accent_start": "#19D3B5", "accent_end": "#2D5BFF",
+    "glow_teal": "#10C7AE", "glow_blue": "#2D5BFF", "glow_coral": "#FF8A5B",
+    "income": "#5DE6B5", "expense": "#FF8A5B", "expense_ink": "#FFB08F", "danger": "#FF5C7A",
+    "warning": "#F0B429", "info": "#4A9EFF",
+    "text_primary": "#F4F6FA", "text_secondary": "#B9BFCC", "text_muted": "#8E96A8", "text_faint": "#5C6373"
+  }
+}

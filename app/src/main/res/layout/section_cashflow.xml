@@ -2,64 +2,68 @@
 <!-- Cash flow tab: what was kept, then the statement that proves it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="14dp">
-        <TextView style="@style/Text.Overline" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/this_period_net"/>
-        <TextView android:id="@+id/tv_day" style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <LinearLayout style="@style/Card" android:layout_marginTop="14dp" android:gravity="center_horizontal" android:paddingVertical="20dp">
+        <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/this_period_net"/>
+        <TextView android:id="@+id/tv_net" style="@style/Text.Hero" android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="2dp"
+            app:autoSizeTextType="uniform" app:autoSizeMinTextSize="28sp" app:autoSizeMaxTextSize="52sp" app:autoSizeStepGranularity="1sp"/>
+        <TextView android:id="@+id/tv_savings" style="@style/Text.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/tv_net_delta" style="@style/Text.BodyBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:maxLines="1"/>
+            <TextView android:id="@+id/tv_day" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:textSize="13sp"/>
+        </LinearLayout>
     </LinearLayout>
-    <TextView android:id="@+id/tv_net" style="@style/Text.Hero.Large" android:layout_width="match_parent" android:layout_height="84dp" android:gravity="center_vertical|start"
-        app:autoSizeTextType="uniform" app:autoSizeMinTextSize="36sp" app:autoSizeMaxTextSize="74sp" app:autoSizeStepGranularity="1sp"/>
-    <TextView android:id="@+id/tv_net_delta" style="@style/Text.BodyBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:layout_marginTop="2dp" android:maxLines="1"/>
-    <TextView android:id="@+id/tv_savings" style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginStart="2dp"
-        android:background="@drawable/stamp_bg" android:paddingHorizontal="12dp" android:paddingVertical="7dp" android:rotation="-2"
-        android:fontFamily="@font/mono_semibold" android:textSize="11sp" android:textColor="@color/income"/>
 
     <!-- Income statement -->
     <LinearLayout style="@style/SectionRow">
         <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/income_statement"/>
-        <TextView android:id="@+id/tv_statement_period" style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp"/>
+        <TextView android:id="@+id/tv_statement_period" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:textSize="13sp"/>
     </LinearLayout>
-    <View style="@style/Rule"/>
-    <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/income" android:layout_marginTop="12dp"/>
-    <LinearLayout android:id="@+id/ll_income_lines" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-    <View style="@style/Rule"/>
-    <include android:id="@+id/row_total_income" layout="@layout/item_stat_tile"/>
-    <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/spending" android:layout_marginTop="14dp"/>
-    <LinearLayout android:id="@+id/ll_spending_lines" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-    <View style="@style/Rule"/>
-    <include android:id="@+id/row_total_spending" layout="@layout/item_stat_tile"/>
-    <View style="@style/Rule.Double" android:layout_marginTop="8dp"/>
-    <include android:id="@+id/row_net_saved" layout="@layout/item_stat_tile"/>
+    <LinearLayout style="@style/Card" android:paddingVertical="12dp">
+        <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="2dp" android:text="@string/income"/>
+        <LinearLayout android:id="@+id/ll_income_lines" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        <View style="@style/Divider" android:layout_marginTop="4dp"/>
+        <include android:id="@+id/row_total_income" layout="@layout/item_stat_tile"/>
+        <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:layout_marginBottom="2dp" android:text="@string/spending"/>
+        <LinearLayout android:id="@+id/ll_spending_lines" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        <View style="@style/Divider" android:layout_marginTop="4dp"/>
+        <include android:id="@+id/row_total_spending" layout="@layout/item_stat_tile"/>
+        <View style="@style/Divider" android:layout_marginTop="4dp"/>
+        <include android:id="@+id/row_net_saved" layout="@layout/item_stat_tile"/>
+    </LinearLayout>
 
     <!-- Flow -->
     <LinearLayout style="@style/SectionRow">
         <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/where_money_went"/>
-        <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp" android:text="@string/flow_note"/>
+        <TextView style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:textSize="13sp" android:text="@string/flow_note"/>
     </LinearLayout>
-    <View style="@style/Rule"/>
-    <TextView android:id="@+id/tv_sankey_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textSize="10.5sp" android:text="@string/where_money_went_sub"/>
-    <com.personal.financetracker.ui.common.SankeyView android:id="@+id/sankey" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
+    <LinearLayout style="@style/Card" android:paddingHorizontal="8dp">
+        <TextView android:id="@+id/tv_sankey_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="@string/where_money_went_sub"/>
+        <com.personal.financetracker.ui.common.SankeyView android:id="@+id/sankey" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
+    </LinearLayout>
 
     <!-- In and out -->
     <LinearLayout style="@style/SectionRow">
         <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/income_vs_spending"/>
-        <TextView android:id="@+id/tv_cash_sub" style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp"/>
+        <TextView android:id="@+id/tv_cash_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:textSize="13sp"/>
     </LinearLayout>
-    <View style="@style/Rule"/>
-    <com.personal.financetracker.ui.common.InkBarChartView android:id="@+id/chart_cashflow" android:layout_width="match_parent" android:layout_height="178dp" android:layout_marginTop="12dp"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
-        <View android:layout_width="9dp" android:layout_height="9dp" android:background="@drawable/date_box"/>
-        <TextView style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10.5sp" android:layout_marginStart="6dp" android:layout_marginEnd="14dp" android:text="@string/income"/>
-        <View android:layout_width="9dp" android:layout_height="9dp" android:background="@color/ink"/>
-        <TextView style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10.5sp" android:layout_marginStart="6dp" android:text="@string/spending"/>
+    <LinearLayout style="@style/Card">
+        <com.personal.financetracker.ui.common.BarChartView android:id="@+id/chart_cashflow" android:layout_width="match_parent" android:layout_height="178dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+            <View android:layout_width="9dp" android:layout_height="9dp" android:background="@drawable/dot" android:backgroundTint="@color/income"/>
+            <TextView style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="14dp" android:text="@string/income"/>
+            <View android:layout_width="9dp" android:layout_height="9dp" android:background="@drawable/dot" android:backgroundTint="@color/expense"/>
+            <TextView style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="@string/spending"/>
+        </LinearLayout>
+        <TextView android:id="@+id/tv_cash_detail" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
     </LinearLayout>
-    <TextView android:id="@+id/tv_cash_detail" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="10.5sp"/>
 
     <!-- Balance -->
     <LinearLayout style="@style/SectionRow">
         <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/balance_over_time"/>
-        <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp" android:text="@string/balance_note"/>
+        <TextView style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:textSize="13sp" android:text="@string/balance_note"/>
     </LinearLayout>
-    <View style="@style/Rule"/>
-    <com.personal.financetracker.ui.common.InkLineChartView android:id="@+id/chart_balance" android:layout_width="match_parent" android:layout_height="156dp" android:layout_marginTop="12dp"/>
-    <TextView android:id="@+id/tv_balance_detail" style="@style/Text.Note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"/>
+    <LinearLayout style="@style/Card">
+        <com.personal.financetracker.ui.common.LineChartView android:id="@+id/chart_balance" android:layout_width="match_parent" android:layout_height="160dp"/>
+        <TextView android:id="@+id/tv_balance_detail" style="@style/Text.Note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"/>
+    </LinearLayout>
 </LinearLayout>

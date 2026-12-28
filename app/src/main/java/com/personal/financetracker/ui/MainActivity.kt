@@ -37,8 +37,10 @@ class MainActivity : AppCompatActivity() {
         // Re-selecting the current tab shouldn't rebuild it
         binding.bottomNav.setOnItemReselectedListener { }
         navController.addOnDestinationChangedListener { _, dest, _ ->
-            binding.bottomNav.visible(dest.id in topLevel)
+            binding.navContainer.visible(dest.id in topLevel)
         }
+        // The button in the middle of the navigation adds an entry from any tab
+        binding.fabAdd.setOnClickListener { navController.navigate(R.id.action_global_add) }
         handleDebugImport()
     }
 

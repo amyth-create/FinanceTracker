@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="8dp" android:paddingBottom="32dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+    <com.personal.financetracker.ui.common.AuraGlowView android:layout_width="match_parent" android:layout_height="700dp" app:strength="0.7"/>
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="10dp" android:paddingBottom="32dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageButton android:id="@+id/btn_back" style="@style/IconButton.Glass" android:src="@drawable/ic_back" android:contentDescription="@string/back"/>
+                <TextView style="@style/Text.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:text="@string/settings"/>
+            </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-            <ImageButton android:id="@+id/btn_back" style="@style/IconButton" android:layout_marginStart="-10dp" android:src="@drawable/ic_back" android:contentDescription="@string/back"/>
-            <TextView style="@style/Text.Overline" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/app_name" android:textColor="@color/text_primary" android:layout_marginStart="4dp"/>
-        </LinearLayout>
-        <TextView style="@style/Text.Masthead" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="54sp" android:text="@string/settings"/>
-        <View style="@style/Rule.Double" android:layout_marginTop="8dp"/>
+            <LinearLayout style="@style/SectionRow">
+                <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/settings_data"/>
+            </LinearLayout>
+            <LinearLayout style="@style/Card.List">
+                <include android:id="@+id/row_categories" layout="@layout/item_settings_row"/>
+                <include android:id="@+id/row_export" layout="@layout/item_settings_row"/>
+                <include android:id="@+id/row_import" layout="@layout/item_settings_row"/>
+            </LinearLayout>
 
-        <LinearLayout style="@style/SectionRow" android:layout_marginTop="22dp">
-            <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/settings_data"/>
+            <LinearLayout style="@style/SectionRow">
+                <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/settings_about"/>
+                <TextView android:id="@+id/tv_version" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:textSize="13sp"/>
+            </LinearLayout>
+            <TextView style="@style/Text.Note" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/card_bg" android:padding="@dimen/card_padding" android:text="@string/settings_offline"/>
         </LinearLayout>
-        <View style="@style/Rule"/>
-        <include android:id="@+id/row_categories" layout="@layout/item_settings_row"/>
-        <include android:id="@+id/row_export" layout="@layout/item_settings_row"/>
-        <include android:id="@+id/row_import" layout="@layout/item_settings_row"/>
-
-        <LinearLayout style="@style/SectionRow">
-            <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/settings_about"/>
-            <TextView android:id="@+id/tv_version" style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp"/>
-        </LinearLayout>
-        <View style="@style/Rule"/>
-        <TextView style="@style/Text.Prose" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_offline" android:layout_marginTop="14dp"/>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

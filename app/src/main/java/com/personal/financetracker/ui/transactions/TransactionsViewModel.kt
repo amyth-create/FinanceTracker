@@ -38,7 +38,7 @@ class TransactionsViewModel(app: Application) : AndroidViewModel(app) {
             .forEach { (day, items) ->
                 val net = items.sumOf { if (it.type == "income") it.amount else -it.amount }
                 rows.add(TxRow.Header(day, items.first().date, net))
-                items.forEachIndexed { i, tx -> rows.add(TxRow.Item(tx, last = i == items.lastIndex)) }
+                items.forEachIndexed { i, tx -> rows.add(TxRow.Item(tx, first = i == 0, last = i == items.lastIndex)) }
             }
         return rows
     }
