@@ -188,6 +188,12 @@ The app follows the system theme; both palettes use the same token names (see [`
 
 Or open the folder in Android Studio and press Run. Requires JDK 17+ (Android Studio's bundled JDK works) and Android SDK 34.
 
+### iPhone
+
+There is a native iPhone version of the app in [`ios/`](ios/), written in SwiftUI with the same design and the same reports.
+[`ios/README.md`](ios/README.md) explains how to build it in Xcode and put it on a phone.
+Entries move between the two apps as CSV (Settings → Export CSV / Import CSV).
+
 ---
 
 ## Project structure

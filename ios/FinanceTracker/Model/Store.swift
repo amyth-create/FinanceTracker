@@ -95,7 +95,7 @@ final class Store: ObservableObject {
         for tx in sorted {
             let cat = tx.categoryName.replacingOccurrences(of: ",", with: " ")
             let note = tx.note.replacingOccurrences(of: ",", with: " ").replacingOccurrences(of: "\n", with: " ")
-            out += "\(Fmt.date(tx.date)),\(tx.type.rawValue),\(tx.amount),\(cat),\(note)\n"
+            out += "\(Store.isoDay.string(from: tx.date)),\(tx.type.rawValue),\(tx.amount),\(cat),\(note)\n"
         }
         return out
     }
@@ -147,11 +147,20 @@ final class Store: ObservableObject {
         return nil
     }
 
+    /// Dates are written as 2026-12-28: no month names, so a file reads the same on any phone in any language.
+    private static let isoDay: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f
+    }()
+
     private static func parseDate(_ s: String) -> Date? {
-        for pattern in ["d MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy", "dd.MM.yyyy"] {
-            let f = DateFormatter(); f.locale = Fmt.wordsLocale; f.dateFormat = pattern; f.isLenient = false
-            // Noon, so the entry stays on its day whatever the time zone does.
-            if let d = f.date(from: s) { return Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: d) ?? d }
+        // The Android app writes "3 Dec 2026" in the phone's language, so month names are tried in a few locales.
+        let locales = [Locale(identifier: "en_US_POSIX"), Fmt.wordsLocale, Locale(identifier: "en_US"), Locale.current]
+        for pattern in ["yyyy-MM-dd", "d MMM yyyy", "dd/MM/yyyy", "d/M/yyyy", "dd.MM.yyyy"] {
+            for locale in (pattern.contains("MMM") ? locales : [locales[0]]) {
+                let f = DateFormatter(); f.locale = locale; f.dateFormat = pattern; f.isLenient = false
+                // Noon, so the entry stays on its day whatever the time zone does.
+                if let d = f.date(from: s) { return Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: d) ?? d }
+            }
         }
         return nil
     }

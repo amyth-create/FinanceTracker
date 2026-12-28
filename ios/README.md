@@ -3,6 +3,12 @@
 A native SwiftUI version of the Android app, in the same "Statement" design (see [`/DESIGN.md`](../DESIGN.md)).
 iOS 16 or later, iPhone only, portrait.
 
+| Home | Reports | Cash flow | Dark |
+|---|---|---|---|
+| ![Home](screenshots/light_home.jpg) | ![Reports](screenshots/light_reports.jpg) | ![Cash flow](screenshots/light_cashflow_flow.jpg) | ![Home, dark](screenshots/dark_home.jpg) |
+
+These come from the iOS simulator, on sample data. More are in [`screenshots/`](screenshots/).
+
 ## Build it and put it on your iPhone
 
 You need a Mac with Xcode (free from the Mac App Store) and an Apple ID. A paid developer account is not required.
@@ -43,6 +49,15 @@ python3 ios/tools/gen_xcodeproj.py
 
 Build settings (deployment target, bundle identifier, version) are at the top of that script.
 Your signing team is the one thing to set in Xcode; regenerating the project clears it, so set it again afterwards.
+
+## Checking a change without a Mac
+
+The workflow in `.github/workflows/ios-build.yml` compiles the app on GitHub whenever something under `ios/` changes.
+Put `[screenshots]` in a commit message (or run the workflow by hand) and it also runs the app in the simulator
+on sample data and commits fresh screenshots to `ios/screenshots/`.
+
+To open a particular screen on sample data yourself, pass launch arguments (Xcode: Product → Scheme → Edit Scheme → Arguments):
+`-uiSeed YES -uiScreen reports -uiTab 2`. Sample data is kept in its own file and never touches your entries.
 
 ## Not in this version
 
