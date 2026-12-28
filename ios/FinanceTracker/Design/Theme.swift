@@ -2,24 +2,49 @@ import SwiftUI
 import UIKit
 import CoreText
 
-/// The "Statement" palette (see /DESIGN.md). Dark mode is the same design printed light-on-dark.
-enum Ink {
-    private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
-    }
-    static let bg = dyn(0xF3EEE3, 0x161412)
-    static let card = dyn(0xF8F4EB, 0x1E1B18)
-    static let hover = dyn(0xDDD5C4, 0x37322C)
-    /// Rules, bars, the selected tab, buttons, and the main text colour.
-    static let ink = dyn(0x1A1814, 0xEFE8D8)
-    static let onInk = dyn(0xF3EEE3, 0x161412)
-    static let income = dyn(0x1F6B45, 0x7FCB9F)
-    static let expense = dyn(0xB8331A, 0xF0755C)
-    static let secondary = dyn(0x4A453C, 0xBDB5A5)
-    static let muted = dyn(0x676053, 0x958D7F)
-    static let faint = dyn(0xB9B1A2, 0x4D473F)
-    static let dotted = ink.opacity(0.36)
-    static let grid = ink.opacity(0.14)
+/// The "Aura" palette (see /DESIGN.md): a black page, soft colour glowing behind glass, white type.
+/// There is one theme; the app is dark whatever the system setting.
+enum Aura {
+    /// The page.
+    static let bg = Color.black
+    /// Opaque surfaces: sheets and anything else that floats over content.
+    static let card = Color(hex: 0x12151D)
+    static let elevated = Color(hex: 0x1C2030)
+
+    /// Glass: white over whatever is behind. `glass` is a card, `glassStrong` a selected or pressed thing.
+    static let glass = Color.white.opacity(0.06)
+    static let glassStrong = Color.white.opacity(0.14)
+    static let border = Color.white.opacity(0.12)
+    static let divider = Color.white.opacity(0.07)
+    static let grid = Color.white.opacity(0.07)
+    static let track = Color.white.opacity(0.08)
+    /// Chart series: the other months, and a comparison line.
+    static let rest = Color.white.opacity(0.16)
+    static let prev = Color.white.opacity(0.45)
+
+    static let text = Color(hex: 0xF4F6FA)
+    static let secondary = Color(hex: 0xB9BFCC)
+    static let muted = Color(hex: 0x8E96A8)
+    static let faint = Color(hex: 0x5C6373)
+
+    /// Controls and the tick on a paid plan.
+    static let accent = Color(hex: 0x5DE6B5)
+    static let accentStart = Color(hex: 0x19D3B5)
+    static let accentEnd = Color(hex: 0x2D5BFF)
+    /// The gradient: the add button, Save, the bar or line in question.
+    static let gradient = LinearGradient(colors: [accentStart, accentEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
+
+    /// The three lights behind a screen.
+    static let glowTeal = Color(hex: 0x10C7AE)
+    static let glowBlue = Color(hex: 0x2D5BFF)
+    static let glowCoral = Color(hex: 0xFF8A5B)
+
+    /// Money in, good change, "saved".
+    static let income = Color(hex: 0x5DE6B5)
+    /// Bad change, an average or projection on a chart. `expenseInk` is the same colour as text.
+    static let expense = Color(hex: 0xFF8A5B)
+    static let expenseInk = Color(hex: 0xFFB08F)
+    static let danger = Color(hex: 0xFF5C7A)
 }
 
 extension UIColor {
@@ -29,6 +54,8 @@ extension UIColor {
 }
 
 extension Color {
+    init(hex: UInt32) { self.init(UIColor(hex: hex)) }
+
     /// "#RRGGBB" as stored on a category.
     init(hexString: String) {
         let s = hexString.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
@@ -36,19 +63,18 @@ extension Color {
     }
 }
 
-/// Two faces: Instrument Serif for words and the big figures, IBM Plex Mono for every other figure and label.
+/// One family, Outfit. The big figures are Light, names and headings Medium, everything else Regular.
 extension Font {
-    static func serif(_ size: CGFloat) -> Font { .custom("InstrumentSerif-Regular", fixedSize: size) }
-    static func serifItalic(_ size: CGFloat) -> Font { .custom("InstrumentSerif-Italic", fixedSize: size) }
-    static func mono(_ size: CGFloat) -> Font { .custom("IBMPlexMono-Regular", fixedSize: size) }
-    static func monoMedium(_ size: CGFloat) -> Font { .custom("IBMPlexMono-Medium", fixedSize: size) }
-    static func monoSemibold(_ size: CGFloat) -> Font { .custom("IBMPlexMono-SemiBold", fixedSize: size) }
+    static func outfit(_ size: CGFloat) -> Font { .custom("Outfit-Regular", fixedSize: size) }
+    static func outfitLight(_ size: CGFloat) -> Font { .custom("Outfit-Light", fixedSize: size) }
+    static func outfitMedium(_ size: CGFloat) -> Font { .custom("Outfit-Medium", fixedSize: size) }
+    static func outfitSemibold(_ size: CGFloat) -> Font { .custom("Outfit-SemiBold", fixedSize: size) }
 }
 
 enum Fonts {
     /// The font files ship in the bundle and are registered at launch, so no Info.plist entry is needed.
     static func register() {
-        for name in ["serif", "serif_italic", "mono", "mono_medium", "mono_semibold"] {
+        for name in ["outfit", "outfit_light", "outfit_medium", "outfit_semibold"] {
             if let url = Bundle.main.url(forResource: name, withExtension: "ttf") {
                 CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
             }
@@ -57,6 +83,12 @@ enum Fonts {
 }
 
 enum Metrics {
-    static let margin: CGFloat = 22
-    static let section: CGFloat = 34
+    /// Side margin for cards.
+    static let margin: CGFloat = 16
+    /// Space above a section heading.
+    static let section: CGFloat = 22
+    /// Corner radius of a glass card.
+    static let radius: CGFloat = 24
+    /// Space under a scrolling screen so its last card clears the floating navigation.
+    static let navClearance: CGFloat = 120
 }

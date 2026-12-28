@@ -43,6 +43,8 @@ struct TrendPoint: Identifiable {
 
 struct NoteStat: Identifiable {
     var label: String
+    var emoji: String = ""
+    var color: String = "#94A3B8"
     var amount: Double
     var count: Int
     var id: String { label }
@@ -59,6 +61,8 @@ struct WeekdayStat: Identifiable {
 struct FlowNode: Identifiable {
     var label: String
     var amount: Double
+    /// The category's colour; what was kept is drawn in mint whatever this says.
+    var color: String = "#94A3B8"
     var saved = false
     var id: String { label }
 }
@@ -72,6 +76,8 @@ struct FlowData {
 
 struct RecurringItem: Identifiable {
     var name: String
+    var emoji: String = ""
+    var color: String = "#94A3B8"
     var amount: Double
     var nextDue: Date
     var id: String { name }
@@ -158,7 +164,8 @@ enum Analytics {
         let withNotes = inPeriod(txs, p).filter { $0.type == type && !$0.note.trimmingCharacters(in: .whitespaces).isEmpty }
         return Dictionary(grouping: withNotes, by: { $0.note.trimmingCharacters(in: .whitespaces).lowercased() }).map { _, items in
             let newest = items.max { $0.date < $1.date }!
-            return NoteStat(label: newest.note.trimmingCharacters(in: .whitespaces), amount: items.reduce(0) { $0 + $1.amount }, count: items.count)
+            return NoteStat(label: newest.note.trimmingCharacters(in: .whitespaces), emoji: newest.categoryEmoji, color: newest.categoryColor,
+                            amount: items.reduce(0) { $0 + $1.amount }, count: items.count)
         }.sorted { ($0.amount, $1.label) > ($1.amount, $0.label) }.prefix(limit).map { $0 }
     }
 
@@ -170,7 +177,7 @@ enum Analytics {
         let inP = inPeriod(txs, p)
         func nodes(_ type: TxType) -> [FlowNode] {
             Dictionary(grouping: inP.filter { $0.type == type }, by: { $0.categoryName })
-                .map { FlowNode(label: $0.key, amount: $0.value.reduce(0) { $0 + $1.amount }) }
+                .map { FlowNode(label: $0.key, amount: $0.value.reduce(0) { $0 + $1.amount }, color: $0.value.first?.categoryColor ?? "#94A3B8") }
                 .sorted { ($0.amount, $1.label) > ($1.amount, $0.label) }
         }
         let sources = nodes(.income); var targets = nodes(.expense)
@@ -204,7 +211,8 @@ enum Analytics {
             if Set(items.map { ym($0.date) }).count < 3 { return nil }
             let last = items.max { $0.date < $1.date }!
             if last.date < activeSince { return nil }
-            return RecurringItem(name: last.title, amount: median(items.map { $0.amount }), nextDue: cal.date(byAdding: .month, value: 1, to: last.date)!)
+            return RecurringItem(name: last.title, emoji: last.categoryEmoji, color: last.categoryColor,
+                                 amount: median(items.map { $0.amount }), nextDue: cal.date(byAdding: .month, value: 1, to: last.date)!)
         }.sorted { ($0.amount, $1.name) > ($1.amount, $0.name) }.prefix(limit).map { $0 }
     }
 

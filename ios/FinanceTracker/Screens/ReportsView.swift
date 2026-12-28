@@ -52,7 +52,9 @@ struct CategoryPick: Identifiable {
     var id: String { type.rawValue + "|" + name }
 }
 
-/// Reports, drawn as a printed statement. Spending and Income share one layout; Cash flow is an income statement.
+/// Reports. Spending and Income share one layout (a ring of the categories around the total, its change,
+/// a trend, a comparison table and the detail behind it); Cash flow is an income statement with the flow
+/// diagram, in-and-out bars and the balance underneath.
 struct ReportsView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var nav: Nav
@@ -63,29 +65,30 @@ struct ReportsView: View {
 
     var body: some View {
         let d = ReportData.build(store.txs, period, mode)
-        Page(bottomSpace: 40) {
-            MastheadBar {
+        Page {
+            ScreenHeader(title: "Reports") {
+                // What this period is measured against; tap to change.
                 Menu {
                     Button("Previous " + period.noun) { mode = .previous }
                     Button("Same period last year") { mode = .lastYear }
-                } label: { LinkLabel("vs " + d.compare.mediumLabel + " ↕") }
+                } label: {
+                    Text("vs " + d.compare.mediumLabel + " ↕").font(.outfit(13)).foregroundColor(Aura.secondary)
+                        .padding(.horizontal, 14).frame(height: 36).glassCapsule()
+                }
             }
-            MastheadTitle(text: "Reports")
-            PeriodStepper(period: $period)
-            DoubleRule().padding(.top, 6)
-            InkTabs(labels: ["Spending", "Income", "Cash flow"], selection: $tab)
-
+            PeriodStepper(period: $period).padding(.top, 14)
+            SegTabs(labels: ["Spending", "Income", "Cash flow"], selection: $tab).padding(.top, 10)
             if tab == 2 {
                 CashFlowSection(d: d)
             } else if d.summary.txCount == 0 {
-                Prose.plain("Nothing recorded in this period.").padding(.vertical, 48)
+                Text("Nothing recorded in this period").font(.outfitMedium(17)).foregroundColor(Aura.text).card().padding(.top, 22)
             } else {
                 BreakdownSection(d: d, type: tab == 0 ? .expense : .income, period: $period, pick: $pick)
             }
-            EndMark()
         }
         .sheet(item: $pick) { p in
-            CategoryDetailView(name: p.name, type: p.type, period: period, compare: d.compare).environmentObject(store).environmentObject(nav)
+            CategoryDetailView(name: p.name, type: p.type, period: period, compare: d.compare)
+                .environmentObject(store).environmentObject(nav).preferredColorScheme(.dark)
         }
     }
 }
@@ -96,7 +99,7 @@ private func deltaText(_ diff: Double, _ pct: Double?) -> String {
 }
 
 private func deltaColor(_ diff: Double, upIsGood: Bool) -> Color {
-    diff == 0 ? Ink.muted : ((diff > 0) == upIsGood ? Ink.income : Ink.expense)
+    diff == 0 ? Aura.muted : ((diff > 0) == upIsGood ? Aura.income : Aura.expenseInk)
 }
 
 // MARK: Spending and Income
@@ -108,6 +111,7 @@ struct BreakdownSection: View {
     @Binding var pick: CategoryPick?
     @EnvironmentObject private var nav: Nav
     @State private var trendPick: Int?
+    @State private var ringPick: Int?
 
     private var isExpense: Bool { type == .expense }
     private var total: Double { isExpense ? d.summary.expense : d.summary.income }
@@ -117,9 +121,11 @@ struct BreakdownSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            head
+            ring
+            change
+            stats
             if !cats.isEmpty {
-                finding.lineSpacing(2).padding(.top, 18).fixedSize(horizontal: false, vertical: true)
+                finding.lineSpacing(4).fixedSize(horizontal: false, vertical: true).card().padding(.top, 10)
             }
             trend
             table
@@ -128,33 +134,70 @@ struct BreakdownSection: View {
             notes
             largest
         }
-        .onChange(of: type) { _ in trendPick = nil }
-        .onChange(of: period) { _ in trendPick = nil }
+        .onChange(of: type) { _ in trendPick = nil; ringPick = nil }
+        .onChange(of: period) { _ in trendPick = nil; ringPick = nil }
     }
 
-    @ViewBuilder private var head: some View {
-        let diff = total - cmpTotal
-        KickRow(left: isExpense ? "Total spent" : "Total income", right: Fmt.entries(count)).padding(.top, 14)
-        HeroAmount(text: Fmt.amount(total)).padding(.top, 2)
-        HStack(spacing: 8) {
-            if cmpTotal == 0 && total == 0 {
-                Text("—").font(.monoMedium(12)).foregroundColor(Ink.muted)
-            } else if diff == 0 {
-                Text("No change vs " + d.compare.mediumLabel).font(.mono(12)).foregroundColor(Ink.muted)
+    /// The ring: every category as a share of the total, which sits in the middle.
+    @ViewBuilder private var ring: some View {
+        let segments: [RingSegment] = cats.map { RingSegment(value: $0.amount, color: Color(hexString: $0.color)) }
+        let sum: Double = cats.reduce(0) { $0 + $1.amount }
+        let chosen: CategoryStat? = ringPick.flatMap { $0 < cats.count ? cats[$0] : nil }
+        ZStack {
+            RingChart(segments: segments, total: sum, selected: $ringPick)
+            Button { ringPick = nil } label: { ringCenter(chosen) }.buttonStyle(.plain)
+        }
+        .frame(width: 264, height: 264)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 8)
+    }
+
+    @ViewBuilder private func ringCenter(_ c: CategoryStat?) -> some View {
+        VStack(spacing: 4) {
+            if let c = c {
+                Text(c.emoji).font(.system(size: 24))
+                Overline(c.name)
+                HeroAmount(text: Fmt.amount(c.amount), size: 42)
+                Pill(Fmt.pctPlain(c.share) + " of " + (isExpense ? "spending" : "income"))
             } else {
-                Text(deltaText(diff, Analytics.pctChange(total, cmpTotal))).font(.monoMedium(12)).foregroundColor(deltaColor(diff, upIsGood: !isExpense))
-                Text(verbatim: "vs \(d.compare.mediumLabel) · \(Fmt.plain(cmpTotal))").font(.mono(12)).foregroundColor(Ink.muted).lineLimit(1)
+                Overline(isExpense ? "Total spent" : "Total income")
+                HeroAmount(text: Fmt.amount(total), size: 42)
+                Pill(Fmt.entries(count))
             }
         }
-        .padding(.top, 2)
-        Rule().padding(.top, 12)
-        LedgerRow(label: "Per day", value: Fmt.plain(isExpense ? d.summary.avgExpensePerDay : d.summary.income / Double(max(d.period.daysElapsed(), 1))))
-        LedgerRow(label: "Per entry", value: Fmt.plain(isExpense ? d.summary.avgExpensePerTx : d.summary.avgIncomePerTx))
-        if isExpense && d.period.isCurrent() {
-            LedgerRow(label: "On pace for the " + d.period.noun, value: Fmt.plain(d.summary.projectedExpense))
-        } else {
-            LedgerRow(label: "Entries", value: String(count))
+        .frame(width: 176, height: 176)
+        .contentShape(Circle())
+    }
+
+    /// The change against the comparison period.
+    @ViewBuilder private var change: some View {
+        let diff = total - cmpTotal
+        HStack(spacing: 8) {
+            if cmpTotal == 0 && total == 0 {
+                Pill("—")
+                Text("nothing to compare").font(.outfit(13)).foregroundColor(Aura.muted)
+            } else if diff == 0 {
+                Pill("No change")
+                Text("vs " + d.compare.mediumLabel).font(.outfit(13)).foregroundColor(Aura.muted)
+            } else {
+                Pill.verdict(deltaText(diff, Analytics.pctChange(total, cmpTotal)), good: (diff > 0) != isExpense)
+                Text("vs " + d.compare.mediumLabel).font(.outfit(13)).foregroundColor(Aura.muted).lineLimit(1)
+            }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 2)
+    }
+
+    private var stats: some View {
+        let perDay: Double = isExpense ? d.summary.avgExpensePerDay : d.summary.income / Double(max(d.period.daysElapsed(), 1))
+        let perEntry: Double = isExpense ? d.summary.avgExpensePerTx : d.summary.avgIncomePerTx
+        let onPace = isExpense && d.period.isCurrent()
+        return HStack(spacing: 8) {
+            StatCard(label: "Per day", value: Fmt.plain(perDay))
+            StatCard(label: "Per entry", value: Fmt.plain(perEntry))
+            StatCard(label: onPace ? "On pace for" : "Entries", value: onPace ? Fmt.plain(d.summary.projectedExpense) : String(count))
+        }
+        .padding(.top, 16)
     }
 
     /// How much the biggest category accounts for, and what is left without it.
@@ -183,42 +226,51 @@ struct BreakdownSection: View {
         let pts = d.trend
         let avg = isExpense ? d.avgExpenseBefore : d.avgIncomeBefore
         let span: String = "last \(pts.count) \(d.period.noun)s"
+        let bars: [ChartBar] = pts.enumerated().map { i, p in ChartBar(label: p.period.shortLabel, value: isExpense ? p.expense : p.income, solid: i == pts.count - 1) }
         SectionHead("Trend", note: span)
-        InkBarChart(bars: pts.enumerated().map { i, p in InkBar(label: p.period.shortLabel, value: isExpense ? p.expense : p.income, solid: i == pts.count - 1) },
-                    average: avg, selected: $trendPick)
-            .padding(.top, 12)
-        HStack {
-            if let i = trendPick, i < pts.count {
-                let p = pts[i]
-                let line: String = "\(p.period.label) · \(Fmt.amount(isExpense ? p.expense : p.income))"
-                if i != pts.count - 1 {
-                    // First tap prints the figure; tapping the caption opens that period.
-                    Button { period = p.period } label: { Text(line + "  ·  open →").font(.mono(10.5)).foregroundColor(Ink.ink) }.buttonStyle(.plain)
-                } else {
-                    Text(line).font(.mono(10.5)).foregroundColor(Ink.ink)
-                }
-            } else {
-                Text("Tap a bar").font(.mono(10.5)).foregroundColor(Ink.muted)
+        VStack(alignment: .leading, spacing: 10) {
+            BarChart(bars: bars, average: avg, selected: $trendPick)
+            HStack {
+                trendCaption(pts)
+                Spacer()
+                if let a = avg { Text("· · ·  avg " + Fmt.chart(a)).font(.outfit(12)).foregroundColor(Aura.expenseInk) }
             }
-            Spacer()
-            if let a = avg { Text("· · · avg " + Fmt.chart(a)).font(.mono(10.5)).foregroundColor(Ink.expense) }
         }
-        .padding(.top, 10)
+        .card()
+    }
+
+    @ViewBuilder private func trendCaption(_ pts: [TrendPoint]) -> some View {
+        if let i = trendPick, i < pts.count {
+            let p = pts[i]
+            let line: String = "\(p.period.label) · \(Fmt.amount(isExpense ? p.expense : p.income))"
+            if i != pts.count - 1 {
+                // First tap prints the figure; tapping the caption opens that period.
+                Button { period = p.period } label: { Text(line + "  ·  open →").font(.outfit(12)).foregroundColor(Aura.text) }.buttonStyle(.plain)
+            } else {
+                Text(line).font(.outfit(12)).foregroundColor(Aura.text)
+            }
+        } else {
+            Text("Tap a bar").font(.outfit(12)).foregroundColor(Aura.muted)
+        }
     }
 
     // The comparison table: name | this period | comparison | change
-    private func change(_ cur: Double, _ prev: Double) -> (String, Color) {
+    private func changeCell(_ cur: Double, _ prev: Double) -> (String, Color) {
         let diff = cur - prev
-        if prev == 0 && cur > 0 { return ("new", Ink.muted) }
-        if diff == 0 { return ("—", Ink.muted) }
+        if prev == 0 && cur > 0 { return ("new", Aura.muted) }
+        if diff == 0 { return ("—", Aura.muted) }
         return (Fmt.signedPlain(diff), deltaColor(diff, upIsGood: !isExpense))
     }
 
     @ViewBuilder private func cells(_ cur: Double, _ prev: Double, strong: Bool) -> some View {
-        let ch = change(cur, prev)
-        Text(Fmt.plain(cur)).font(strong ? .monoSemibold(12) : .monoMedium(12)).foregroundColor(Ink.ink).frame(width: 68, alignment: .trailing)
-        Text(prev > 0 ? Fmt.plain(prev) : "—").font(.mono(10.5)).foregroundColor(Ink.muted).frame(width: 60, alignment: .trailing)
-        Text(ch.0).font(.mono(10.5)).foregroundColor(ch.1).frame(width: 54, alignment: .trailing)
+        let ch = changeCell(cur, prev)
+        Text(Fmt.plain(cur)).font(strong ? .outfitMedium(14) : .outfit(14)).monospacedDigit().foregroundColor(Aura.text).frame(width: 66, alignment: .trailing)
+        Text(prev > 0 ? Fmt.plain(prev) : "—").font(.outfit(12)).monospacedDigit().foregroundColor(Aura.muted).frame(width: 58, alignment: .trailing)
+        Text(ch.0).font(.outfit(12)).monospacedDigit().foregroundColor(ch.1).frame(width: 54, alignment: .trailing)
+    }
+
+    private func columnHead(_ text: String, _ width: CGFloat, _ color: Color = Aura.muted) -> some View {
+        Text(text).font(.outfit(11)).foregroundColor(color).lineLimit(1).frame(width: width, alignment: .trailing)
     }
 
     @ViewBuilder private var table: some View {
@@ -226,89 +278,100 @@ struct BreakdownSection: View {
         let top = cats.first?.amount ?? 0
         let inUse: String = "\(cats.count) in use"
         SectionHead(isExpense ? "By category" : "By source", note: inUse)
-        HStack(spacing: 0) {
-            Spacer()
-            Kick(same ? d.period.mediumLabel : d.period.shortLabel).frame(width: 68, alignment: .trailing)
-            Kick(same ? d.compare.mediumLabel : d.compare.shortLabel).frame(width: 60, alignment: .trailing)
-            Kick("Change").frame(width: 54, alignment: .trailing)
-        }
-        .padding(.top, 10).padding(.bottom, 6)
-        Rule()
-        ForEach(cats) { c in
-            Button { pick = CategoryPick(name: c.name, type: type) } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .lastTextBaseline, spacing: 0) {
-                        Text(c.name).font(.serif(19)).foregroundColor(Ink.ink).lineLimit(1)
-                        Spacer(minLength: 4)
-                        cells(c.amount, c.compareAmount, strong: false)
-                    }
-                    ShareBar(fraction: top > 0 ? c.amount / top : 0).padding(.top, 7)
-                    DottedRule().padding(.top, 9)
-                }
-                .padding(.top, 10).contentShape(Rectangle())
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer()
+                columnHead(same ? d.period.mediumLabel : d.period.shortLabel, 66, Aura.secondary)
+                columnHead(same ? d.compare.mediumLabel : d.compare.shortLabel, 58)
+                columnHead("Change", 54)
             }
-            .buttonStyle(.plain)
+            .padding(.bottom, 4)
+            ForEach(cats) { c in
+                Button { pick = CategoryPick(name: c.name, type: type) } label: {
+                    VStack(alignment: .leading, spacing: 9) {
+                        HStack(alignment: .center, spacing: 0) {
+                            Circle().fill(Color(hexString: c.color)).frame(width: 8, height: 8).padding(.trailing, 9)
+                            Text(c.name).font(.outfitMedium(15)).foregroundColor(Aura.text).lineLimit(1)
+                            Spacer(minLength: 4)
+                            cells(c.amount, c.compareAmount, strong: false)
+                        }
+                        ShareBar(fraction: top > 0 ? c.amount / top : 0, color: Color(hexString: c.color))
+                    }
+                    .padding(.vertical, 12).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            Rectangle().fill(Aura.divider).frame(height: 1)
+            HStack(alignment: .center, spacing: 0) {
+                Text("Total").font(.outfitMedium(15)).foregroundColor(Aura.text)
+                Spacer(minLength: 4)
+                cells(cats.reduce(0) { $0 + $1.amount }, cats.reduce(0) { $0 + $1.compareAmount }, strong: true)
+            }
+            .padding(.top, 12).padding(.bottom, 2)
         }
-        Rule().padding(.top, -1)
-        HStack(alignment: .lastTextBaseline, spacing: 0) {
-            Text("Total").font(.monoSemibold(12)).foregroundColor(Ink.ink)
-            Spacer(minLength: 4)
-            cells(cats.reduce(0) { $0 + $1.amount }, cats.reduce(0) { $0 + $1.compareAmount }, strong: true)
+        .card(padding: 14)
+    }
+
+    private func legend(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            Capsule().fill(color).frame(width: 14, height: 3)
+            Text(text).font(.outfit(12)).foregroundColor(Aura.muted)
         }
-        .padding(.vertical, 10)
-        DoubleRule()
+        .padding(.trailing, 8)
     }
 
     @ViewBuilder private var pace: some View {
         let slots = max(d.period.dayCount, d.compare.dayCount)
         let projecting = d.period.isCurrent() && d.paceCurrent.count < slots
-        let labels = Array(Set([0, slots / 4, slots / 2, slots * 3 / 4, slots - 1])).sorted().map { ($0, String($0 + 1)) }
+        let labels: [(Int, String)] = Array(Set([0, slots / 4, slots / 2, slots * 3 / 4, slots - 1])).sorted().map { ($0, String($0 + 1)) }
         SectionHead("Pace", note: "cumulative, by day")
-        InkLineChart(main: d.paceCurrent, compare: d.paceCompare, projection: projecting ? d.summary.projectedExpense : nil,
-                     projectionLabel: Fmt.chart(d.summary.projectedExpense), slots: slots, stepped: true, xLabels: labels)
-            .padding(.top, 12)
-        HStack(spacing: 6) {
-            Rectangle().fill(Ink.ink).frame(width: 16, height: 2)
-            Text(d.period.mediumLabel).font(.mono(10.5)).foregroundColor(Ink.muted).padding(.trailing, 8)
-            DottedRule(color: Ink.muted).frame(width: 16)
-            Text(d.compare.mediumLabel).font(.mono(10.5)).foregroundColor(Ink.muted).padding(.trailing, 8)
-            if projecting {
-                Rectangle().fill(Ink.expense).frame(width: 16, height: 2)
-                Text("At this pace").font(.mono(10.5)).foregroundColor(Ink.muted)
+        VStack(alignment: .leading, spacing: 0) {
+            LineChart(main: d.paceCurrent, compare: d.paceCompare, projection: projecting ? d.summary.projectedExpense : nil,
+                      projectionLabel: Fmt.chart(d.summary.projectedExpense), slots: slots, stepped: true, xLabels: labels, warm: true)
+            HStack(spacing: 0) {
+                legend(Aura.accentStart, d.period.mediumLabel)
+                legend(Aura.prev, d.compare.mediumLabel)
+                if projecting { legend(Aura.expense, "At this pace") }
+            }
+            .padding(.top, 8)
+            if let now = d.paceCurrent.last, d.paceCurrent.count - 1 < d.paceCompare.count, d.paceCompare[d.paceCurrent.count - 1] > 0 {
+                let diff = now - d.paceCompare[d.paceCurrent.count - 1]
+                let lead: String = d.period.isCurrent() ? "Day \(d.paceCurrent.count): " : "By the end: "
+                let gap: String = "\(Fmt.amount(abs(diff))) \(diff >= 0 ? "ahead" : "behind")"
+                Prose.join([Prose.plain(lead), Prose.figure(gap), Prose.plain(" of the same point in \(d.compare.mediumLabel).")])
+                    .lineSpacing(4).padding(.top, 14).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.top, 8)
-        if let now = d.paceCurrent.last, d.paceCurrent.count - 1 < d.paceCompare.count, d.paceCompare[d.paceCurrent.count - 1] > 0 {
-            let diff = now - d.paceCompare[d.paceCurrent.count - 1]
-            let lead: String = d.period.isCurrent() ? "Day \(d.paceCurrent.count): " : "By the end: "
-            let gap: String = "\(Fmt.amount(abs(diff))) \(diff >= 0 ? "ahead" : "behind")"
-            Prose.join([Prose.plain(lead, size: 19), Prose.figure(gap, size: 19), Prose.plain(" of the same point in \(d.compare.mediumLabel).", size: 19)])
-                .padding(.top, 14).fixedSize(horizontal: false, vertical: true)
-        }
+        .card()
     }
 
     @ViewBuilder private var weekday: some View {
         let peak = d.weekdays.max { $0.average < $1.average }
+        let bars: [ChartBar] = d.weekdays.map { ChartBar(label: $0.label, value: $0.average, solid: $0.weekday == peak?.weekday) }
         SectionHead("By weekday", note: "average per day")
-        InkBarChart(bars: d.weekdays.map { InkBar(label: $0.label, value: $0.average, solid: $0.weekday == peak?.weekday) },
-                    selected: .constant(nil), height: 132)
-            .allowsHitTesting(false).padding(.top, 12)
-        if let p = peak, p.average > 0 {
-            Prose.join([Prose.figure(p.label, size: 19), Prose.plain(" costs you the most: about ", size: 19),
-                        Prose.figure(Fmt.amount(p.average), size: 19), Prose.plain(" each.", size: 19)])
-                .padding(.top, 14)
+        VStack(alignment: .leading, spacing: 0) {
+            BarChart(bars: bars, selected: .constant(nil), height: 140).allowsHitTesting(false)
+            if let p = peak, p.average > 0 {
+                Prose.join([Prose.figure(p.label), Prose.plain(" costs you the most: about "), Prose.figure(Fmt.amount(p.average)), Prose.plain(" each.")])
+                    .lineSpacing(4).padding(.top, 12)
+            }
         }
+        .card()
     }
 
     @ViewBuilder private var notes: some View {
         let list = isExpense ? d.expenseNotes : d.incomeNotes
         if !list.isEmpty {
             SectionHead("Top notes", note: "by total")
-            ForEach(Array(list.enumerated()), id: \.element.id) { i, n in
-                NameRow(title: n.label, detail: Fmt.entries(n.count), value: Fmt.plain(n.amount), valueColor: Ink.ink, detailColor: Ink.muted, struck: false) {
-                    Text(String(i + 1)).font(.serifItalic(30)).foregroundColor(Ink.faint).frame(width: 34, alignment: .leading)
+            VStack(spacing: 0) {
+                ForEach(Array(list.enumerated()), id: \.element.id) { i, n in
+                    NameRow(title: n.label, detail: Fmt.entries(n.count), value: Fmt.amount(n.amount), valueColor: Aura.text, detailColor: Aura.muted,
+                            struck: false, divider: i < list.count - 1) {
+                        EmojiTile(emoji: n.emoji, color: n.color)
+                    }
                 }
             }
+            .listCard()
         }
     }
 
@@ -316,9 +379,12 @@ struct BreakdownSection: View {
         let list = isExpense ? d.largestExpenses : d.largestIncome
         if !list.isEmpty {
             SectionHead("Largest entries")
-            ForEach(list) { tx in
-                Button { nav.entry = EntryTarget(tx: tx) } label: { EntryRow(tx: tx) }.buttonStyle(.plain)
+            VStack(spacing: 0) {
+                ForEach(Array(list.enumerated()), id: \.element.id) { i, tx in
+                    Button { nav.entry = EntryTarget(tx: tx) } label: { EntryRow(tx: tx, divider: i < list.count - 1) }.buttonStyle(.plain)
+                }
             }
+            .listCard()
         }
     }
 }
@@ -334,8 +400,11 @@ struct CashFlowSection: View {
             head
             statement
             SectionHead("Where it went", note: "income → use")
-            Text(flowNote).font(.mono(10.5)).foregroundColor(Ink.muted).padding(.top, 10)
-            FlowChart(data: d.flow).padding(.top, 8)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(flowNote).font(.outfit(12)).foregroundColor(Aura.muted).padding(.leading, 8)
+                FlowChart(data: d.flow)
+            }
+            .card(padding: 8)
             inAndOut
             balance
         }
@@ -350,54 +419,75 @@ struct CashFlowSection: View {
     @ViewBuilder private var head: some View {
         let s = d.summary, c = d.compareSummary
         let dayLine: String = d.period.isCurrent() ? "Day \(d.period.daysElapsed()) of \(d.period.dayCount)" : "\(d.period.dayCount) days"
-        KickRow(left: "Net this period", right: dayLine).padding(.top, 14)
-        HeroAmount(text: Fmt.signed(s.net)).padding(.top, 2)
-        if c.txCount > 0 {
-            let diff = s.net - c.net
-            Text(deltaText(diff, nil) + " vs " + d.compare.mediumLabel).font(.monoMedium(12)).foregroundColor(deltaColor(diff, upIsGood: true)).padding(.top, 2)
+        VStack(spacing: 6) {
+            Overline("Net this period")
+            HeroAmount(text: Fmt.signed(s.net), size: 52)
+            verdict(s)
+            HStack(spacing: 10) {
+                if c.txCount > 0 {
+                    let diff = s.net - c.net
+                    Text(deltaText(diff, nil) + " vs " + d.compare.mediumLabel).font(.outfitMedium(13)).foregroundColor(deltaColor(diff, upIsGood: true)).lineLimit(1)
+                }
+                Text(dayLine).font(.outfit(13)).foregroundColor(Aura.muted)
+            }
+            .padding(.top, 6)
         }
-        stamp(s).padding(.top, 16).padding(.leading, 2)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20).padding(.horizontal, 16)
+        .glass()
+        .padding(.top, 14)
     }
 
-    private func stamp(_ s: PeriodSummary) -> Stamp {
-        guard let rate = s.savingsRate else { return Stamp(text: "No income recorded", color: Ink.expense) }
-        return rate >= 0 ? Stamp(text: "Saved " + Fmt.pctPlain(rate) + " of income", color: Ink.income)
-                         : Stamp(text: "Overspent by " + Fmt.pctPlain(-rate), color: Ink.expense)
+    /// Saved or overspent.
+    private func verdict(_ s: PeriodSummary) -> Pill {
+        guard let rate = s.savingsRate else { return Pill("No income recorded") }
+        return rate >= 0 ? Pill.verdict("Saved " + Fmt.pctPlain(rate) + " of income", good: true)
+                         : Pill.verdict("Overspent by " + Fmt.pctPlain(-rate), good: false)
     }
 
     @ViewBuilder private var statement: some View {
         let s = d.summary
         SectionHead("Income statement", note: d.period.label)
-        Group {
-            Kick("Income").padding(.top, 12)
-            ForEach(d.income) { LedgerRow(label: $0.name, value: Fmt.plain($0.amount)) }
-            Rule()
-            LedgerRow(label: "Total income", value: Fmt.plain(s.income), strong: true, color: Ink.income)
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                Overline("Income").padding(.bottom, 2)
+                ForEach(d.income) { StatLine(label: $0.name, value: Fmt.plain($0.amount), dot: Color(hexString: $0.color)) }
+                Rectangle().fill(Aura.divider).frame(height: 1).padding(.top, 4)
+                StatLine(label: "Total income", value: Fmt.plain(s.income), strong: true, color: Aura.income)
+            }
+            Overline("Spending").padding(.top, 14).padding(.bottom, 2)
+            ForEach(d.spending) { StatLine(label: $0.name, value: Fmt.plain($0.amount), dot: Color(hexString: $0.color)) }
+            Rectangle().fill(Aura.divider).frame(height: 1).padding(.top, 4)
+            StatLine(label: "Total spending", value: Fmt.plain(s.expense), strong: true)
+            Rectangle().fill(Aura.divider).frame(height: 1).padding(.top, 4)
+            StatLine(label: s.net >= 0 ? "Net saved" : "Net overspent", value: Fmt.signedPlain(s.net), strong: true,
+                     color: s.net >= 0 ? Aura.income : Aura.expenseInk, large: true)
         }
-        Kick("Spending").padding(.top, 14)
-        ForEach(d.spending) { LedgerRow(label: $0.name, value: Fmt.plain($0.amount)) }
-        Rule()
-        LedgerRow(label: "Total spending", value: Fmt.plain(s.expense), strong: true)
-        DoubleRule().padding(.top, 8)
-        LedgerRow(label: s.net >= 0 ? "Net saved" : "Net overspent", value: Fmt.signedPlain(s.net), strong: true,
-                  color: s.net >= 0 ? Ink.income : Ink.expense, large: true)
+        .card(padding: 14)
+    }
+
+    private func dotLegend(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 9, height: 9)
+            Text(text).font(.outfit(12)).foregroundColor(Aura.muted)
+        }
+        .padding(.trailing, 8)
     }
 
     @ViewBuilder private var inAndOut: some View {
         let pts = d.cashFlow
         let span: String = "last \(pts.count) \(d.period.noun)s"
+        let bars: [ChartBar] = pts.enumerated().map { i, p in ChartBar(label: p.period.shortLabel, value: p.income, second: p.expense, solid: i == pts.count - 1) }
         SectionHead("In and out", note: span)
-        InkBarChart(bars: pts.enumerated().map { i, p in InkBar(label: p.period.shortLabel, value: p.income, second: p.expense, solid: i == pts.count - 1) },
-                    showValues: false, selected: $pairPick)
-            .padding(.top, 12)
-        HStack(spacing: 6) {
-            Rectangle().strokeBorder(Ink.ink, lineWidth: 1).frame(width: 9, height: 9)
-            Text("Income").font(.mono(10.5)).foregroundColor(Ink.muted).padding(.trailing, 8)
-            Rectangle().fill(Ink.ink).frame(width: 9, height: 9)
-            Text("Spending").font(.mono(10.5)).foregroundColor(Ink.muted)
+        VStack(alignment: .leading, spacing: 8) {
+            BarChart(bars: bars, showValues: false, selected: $pairPick)
+            HStack(spacing: 0) {
+                dotLegend(Aura.income, "Income")
+                dotLegend(Aura.expense, "Spending")
+            }
+            Text(pairCaption(pts)).font(.outfit(12)).foregroundColor(Aura.muted)
         }
-        .padding(.top, 8)
-        Text(pairCaption(pts)).font(.mono(10.5)).foregroundColor(Ink.muted).padding(.top, 8)
+        .card()
     }
 
     private func pairCaption(_ pts: [TrendPoint]) -> String {
@@ -410,12 +500,15 @@ struct CashFlowSection: View {
         let pts = d.balance
         if let now = pts.last {
             let n = pts.count
-            let picks = n <= 7 ? Array(0..<n) : Array(Set([0, n / 4, n / 2, n * 3 / 4, n - 1])).sorted()
+            let picks: [Int] = n <= 7 ? Array(0..<n) : Array(Set([0, n / 4, n / 2, n * 3 / 4, n - 1])).sorted()
+            let labels: [(Int, String)] = picks.map { ($0, pts[$0].period.shortLabel) }
             SectionHead("Balance", note: "all accounts")
-            InkLineChart(main: pts.map { $0.balance }, slots: n, xLabels: picks.map { ($0, pts[$0].period.shortLabel) },
-                         showScale: false, showDots: n <= 14, endLabel: Fmt.plain(now.balance), height: 156)
-                .padding(.top, 12)
-            Prose.join([Prose.plain("Now: ", size: 19), Prose.figure(Fmt.amount(now.balance), size: 19), Prose.plain(".", size: 19)]).padding(.top, 12)
+            VStack(alignment: .leading, spacing: 10) {
+                LineChart(main: pts.map { $0.balance }, slots: n, xLabels: labels,
+                          showScale: false, showDots: n <= 14, endLabel: Fmt.plain(now.balance), height: 160)
+                Prose.join([Prose.plain("Now: "), Prose.figure(Fmt.amount(now.balance)), Prose.plain(".")])
+            }
+            .card()
         }
     }
 }

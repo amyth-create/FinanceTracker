@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Activity: every entry, grouped by day, newest first.
+/// Activity: every entry, grouped by day into glass cards, newest first.
 struct ActivityView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var nav: Nav
@@ -33,62 +33,57 @@ struct ActivityView: View {
 
     var body: some View {
         let list = filtered
-        Page {
-            header
-            MastheadTitle(text: "Activity")
-            KickRow(left: Fmt.entries(list.count), right: "newest first").padding(.top, 6)
-            DoubleRule().padding(.top, 10)
-            InkTabs(labels: ["All", "Expenses", "Income"], selection: $filter)
-
+        Page(glow: 0.7) {
+            header(list.count)
+            SegTabs(labels: ["All", "Expenses", "Income"], selection: $filter).padding(.top, 14)
             if list.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Prose.plain(store.txs.isEmpty ? "Nothing recorded yet." : "Nothing matches.")
-                    if store.txs.isEmpty { Text("Tap Entry to write down the first one.").font(.mono(11)).foregroundColor(Ink.muted) }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(store.txs.isEmpty ? "Nothing recorded yet." : "Nothing matches.").font(.outfitMedium(17)).foregroundColor(Aura.text)
+                    if store.txs.isEmpty { Text("Tap + to write down the first one.").font(.outfit(14)).foregroundColor(Aura.muted) }
                 }
-                .padding(.top, 40)
+                .card()
+                .padding(.top, 22)
             }
             ForEach(groups(list)) { g in day(g) }
         }
-        .overlay(alignment: .bottomTrailing) { FabPill(title: "Entry") { nav.entry = EntryTarget(tx: nil) } }
     }
 
-    @ViewBuilder private var header: some View {
+    @ViewBuilder private func header(_ count: Int) -> some View {
         if searching {
-            HStack(spacing: 8) {
-                TextField("Search notes or categories", text: $query)
-                    .font(.mono(14)).foregroundColor(Ink.ink).focused($searchFocused)
+            HStack(spacing: 4) {
+                TextField("", text: $query, prompt: Text("Search notes or categories").foregroundColor(Aura.muted))
+                    .font(.outfit(15)).foregroundColor(Aura.text).focused($searchFocused)
                     .autocorrectionDisabled(true).textInputAutocapitalization(.never)
-                Button { query = ""; searching = false } label: {
-                    Image(systemName: "xmark").font(.system(size: 15)).foregroundColor(Ink.ink).frame(width: 40, height: 40)
-                }
-                .buttonStyle(.plain).accessibilityLabel("Close search")
+                PillIcon(systemName: "xmark", label: "Close search") { query = ""; searching = false }
             }
-            .frame(height: 40)
-            .overlay(alignment: .bottom) { Rule() }
+            .padding(.leading, 18).padding(.trailing, 2)
+            .frame(height: 44)
+            .glassCapsule()
         } else {
-            MastheadBar {
-                Button { searching = true; searchFocused = true } label: {
-                    Image(systemName: "magnifyingglass").font(.system(size: 17)).foregroundColor(Ink.ink).frame(width: 40, height: 40)
+            ScreenHeader(kicker: Fmt.entries(count), title: "Activity") {
+                HStack(spacing: 0) {
+                    PillIcon(systemName: "magnifyingglass", label: "Search") { searching = true; searchFocused = true }
                 }
-                .buttonStyle(.plain).accessibilityLabel("Search")
+                .padding(.horizontal, 2)
+                .glassCapsule()
             }
         }
     }
 
     @ViewBuilder private func day(_ g: DayGroup) -> some View {
-        VStack(spacing: 7) {
-            HStack(alignment: .lastTextBaseline) {
-                Kick(Fmt.relativeDay(g.day), color: Ink.ink)
-                Spacer()
-                Text(Fmt.signedPlain(g.net)).font(.monoMedium(10.5)).foregroundColor(g.net >= 0 ? Ink.income : Ink.muted)
+        HStack(alignment: .center) {
+            Text(Fmt.relativeDay(g.day)).font(.outfitMedium(15)).foregroundColor(Aura.text)
+            Spacer()
+            Text(Fmt.signed(g.net)).font(.outfit(13)).monospacedDigit().foregroundColor(g.net >= 0 ? Aura.income : Aura.muted)
+        }
+        .padding(.horizontal, 6).padding(.top, 22).padding(.bottom, 10)
+        VStack(spacing: 0) {
+            ForEach(Array(g.items.enumerated()), id: \.element.id) { i, tx in
+                Button { nav.entry = EntryTarget(tx: tx) } label: { EntryRow(tx: tx, showDate: false, divider: i < g.items.count - 1) }
+                    .buttonStyle(.plain)
+                    .contextMenu { Button(role: .destructive) { store.delete(tx) } label: { Label("Delete", systemImage: "trash") } }
             }
-            Rule()
         }
-        .padding(.top, 26)
-        ForEach(g.items) { tx in
-            Button { nav.entry = EntryTarget(tx: tx) } label: { EntryRow(tx: tx, showDate: false) }
-                .buttonStyle(.plain)
-                .contextMenu { Button(role: .destructive) { store.delete(tx) } label: { Label("Delete", systemImage: "trash") } }
-        }
+        .listCard()
     }
 }

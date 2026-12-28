@@ -1,11 +1,11 @@
 # Finance Tracker for iPhone
 
-A native SwiftUI version of the Android app, in the same "Statement" design (see [`/DESIGN.md`](../DESIGN.md)).
+A native SwiftUI version of the Android app, in the same "Aura" design (see [`/DESIGN.md`](../DESIGN.md)).
 iOS 16 or later, iPhone only, portrait.
 
-| Home | Reports | Cash flow | Dark |
+| Home | Reports | Cash flow | Planned |
 |---|---|---|---|
-| ![Home](screenshots/light_home.jpg) | ![Reports](screenshots/light_reports.jpg) | ![Cash flow](screenshots/light_cashflow_flow.jpg) | ![Home, dark](screenshots/dark_home.jpg) |
+| ![Home](screenshots/home.jpg) | ![Reports](screenshots/reports.jpg) | ![Cash flow](screenshots/cashflow_flow.jpg) | ![Planned](screenshots/planned.jpg) |
 
 These come from the iOS simulator, on sample data. More are in [`screenshots/`](screenshots/).
 
@@ -36,7 +36,7 @@ iPhone app: Settings (the gear on Home) → Import CSV, and pick the file.
 | Folder | What is in it |
 |---|---|
 | `FinanceTracker/Model` | Entries, categories and planned payments; the JSON store; `Analytics` (a port of the Kotlin one); number and date formatting |
-| `FinanceTracker/Design` | Colours and fonts, the shared pieces (rules, ledger lines, tabs, rows), and the charts |
+| `FinanceTracker/Design` | Colours and fonts, the shared pieces (glow, glass cards, tabs, rows), and the charts (ring, bars, lines, flow) |
 | `FinanceTracker/Screens` | One file per screen |
 | `FinanceTracker/Resources` | Fonts and the app icon |
 | `tools/gen_xcodeproj.py` | Writes the Xcode project from the files on disk |
@@ -64,3 +64,4 @@ To open a particular screen on sample data yourself, pass launch arguments (Xcod
 - Reminders for planned payments.
 - Swipe to delete: press and hold a row instead, or delete from the entry form.
 - Text does not scale with the system text-size setting.
+- The lights behind a screen stay put while it scrolls (on Android they scroll away on Home and Reports).

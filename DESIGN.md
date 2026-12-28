@@ -100,7 +100,8 @@ One family, Outfit, in four weights (about 300 KB, unsubset).
 
 - **Glow** (`AuraGlowView`): first child of a screen's `FrameLayout`, 700dp tall. On Home and
   Reports it is inside the scrolling content; on the other screens it is fixed behind the
-  list at `app:strength="0.7"`.
+  list at `app:strength="0.7"`. On iPhone (`AuraGlow`) it is three blurred circles, fixed behind
+  every screen so it runs under the status bar.
 - **Header**: greeting or a count in `Text.Greeting`, the title in `Text.Title`, and on the
   right a glass capsule (`HeaderPill`) holding the screen's icon buttons. Detail screens
   start with a round glass back button (`IconButton.Glass`).
@@ -130,7 +131,8 @@ One family, Outfit, in four weights (about 300 KB, unsubset).
 - **Navigation**: a floating bar (14dp from the edges, 28dp corners, 68dp tall) with four
   tabs, icon over label, and the round gradient add button raised in the middle. It adds an
   entry from any tab. Screens end with `@dimen/nav_clearance` of padding so the last card
-  clears it.
+  clears it. On iPhone the bar is real glass (`.ultraThinMaterial`), since SwiftUI can blur
+  what is behind it.
 - **Checklist row** (`item_planned`): the day in a circle on the left, a circle to tick on
   the right; paid items are dimmed and struck through.
 - **Dialogs and sheets**: `bg_card`, 28dp corners, a hairline edge; buttons are mint text.

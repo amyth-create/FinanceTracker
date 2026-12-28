@@ -28,6 +28,16 @@ enum Fmt {
     /// "+1.234,56 €" / "−1.234,56 €"
     static func signed(_ v: Double) -> String { (v >= 0 ? "+" : "−") + amount(abs(v)) }
     static func signedPlain(_ v: Double) -> String { (v >= 0 ? "+" : "−") + plain(abs(v)) }
+    /// "+12,00 €" / "−12,00 €", with the sign taken from the kind of entry rather than the number.
+    static func entry(_ v: Double, income: Bool) -> String { (income ? "+" : "−") + amount(abs(v)) }
+    /// "Good morning", by the clock.
+    static func greeting(_ now: Date = Date()) -> String {
+        let h = Calendar.current.component(.hour, from: now)
+        if h < 5 { return "Good night" }
+        if h < 12 { return "Good morning" }
+        if h < 18 { return "Good afternoon" }
+        return "Good evening"
+    }
     /// "+12%" / "−8%"
     static func pct(_ fraction: Double) -> String { (fraction >= 0 ? "+" : "−") + "\(Int((abs(fraction) * 100).rounded()))%" }
     static func pctPlain(_ fraction: Double) -> String { "\(Int((fraction * 100).rounded()))%" }

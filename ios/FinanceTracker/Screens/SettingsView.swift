@@ -16,33 +16,31 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        Kick("Finance Tracker", color: Ink.ink); Spacer()
-                        Button { dismiss() } label: { LinkLabel("Close") }.buttonStyle(.plain)
+                    ScreenHeader(title: "Settings") {
+                        CircleButton(systemName: "xmark", label: "Close") { dismiss() }
                     }
-                    .frame(minHeight: 40).padding(.top, 8)
-                    MastheadTitle(text: "Settings", size: 54)
-                    DoubleRule().padding(.top, 8)
-
-                    SectionHead("Data").padding(.top, -12)
-                    NavigationLink { CategoriesView().environmentObject(store) } label: {
-                        row("Categories", "Edit names, emojis and colours")
+                    .padding(.top, 14)
+                    SectionHead("Data")
+                    VStack(spacing: 0) {
+                        NavigationLink { CategoriesView().environmentObject(store) } label: {
+                            row("tag", "Categories", "Edit names, emojis and colours", divider: true)
+                        }
+                        .buttonStyle(.plain)
+                        if let url = exportURL {
+                            ShareLink(item: url) { row("square.and.arrow.up", "Export CSV", "Share your full history as a .csv file", divider: true) }.buttonStyle(.plain)
+                        } else {
+                            row("square.and.arrow.up", "Export CSV", "Nothing to export yet", divider: true).opacity(0.5)
+                        }
+                        Button { importing = true } label: { row("square.and.arrow.down", "Import CSV", "Load entries from a .csv file", divider: false) }.buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
-                    if let url = exportURL {
-                        ShareLink(item: url) { row("Export CSV", "Share your full history as a .csv file") }.buttonStyle(.plain)
-                    } else {
-                        row("Export CSV", "Nothing to export yet").opacity(0.5)
-                    }
-                    Button { importing = true } label: { row("Import CSV", "Load entries from a .csv file") }.buttonStyle(.plain)
-
-                    SectionHead("About", note: "version " + version)
+                    .listCard()
+                    SectionHead("About", note: "Version " + version)
                     Prose.plain("Everything is stored on this device. No accounts, no internet, no tracking.")
-                        .lineSpacing(2).padding(.top, 14).fixedSize(horizontal: false, vertical: true)
+                        .lineSpacing(4).fixedSize(horizontal: false, vertical: true).card()
                 }
                 .padding(.horizontal, Metrics.margin).padding(.bottom, 32)
             }
-            .background(Ink.bg.ignoresSafeArea())
+            .background(PageBackground(glow: 0.7, card: true))
             .toolbar(.hidden, for: .navigationBar)
         }
         .onAppear { exportURL = store.txs.isEmpty ? nil : store.exportFile() }
@@ -62,12 +60,26 @@ struct SettingsView: View {
         .alert("Import", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message) }
     }
 
-    private func row(_ title: String, _ detail: String) -> some View {
-        NameRow(title: title, detail: detail, value: "→")
+    private func row(_ icon: String, _ title: String, _ detail: String, divider: Bool) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: icon).font(.system(size: 16)).foregroundColor(Aura.text)
+                    .frame(width: 42, height: 42).background(Circle().fill(Aura.track))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.outfitMedium(15)).foregroundColor(Aura.text).lineLimit(1)
+                    Text(detail).font(.outfit(12.5)).foregroundColor(Aura.muted).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundColor(Aura.muted)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            if divider { RowDivider() }
+        }
+        .contentShape(Rectangle())
     }
 }
 
-/// Categories: the one place a category shows its emoji and colour, because this is where you choose them.
+/// Categories: emoji in its colour, the name, and the two things you can do to it.
 struct CategoriesView: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
@@ -77,62 +89,61 @@ struct CategoriesView: View {
     private var txType: TxType { type == 0 ? .expense : .income }
 
     var body: some View {
+        let list = store.categories(txType)
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        Button { dismiss() } label: {
-                            Image(systemName: "arrow.left").font(.system(size: 18)).foregroundColor(Ink.ink).frame(width: 40, height: 40)
+                    HStack(alignment: .center, spacing: 14) {
+                        CircleButton(systemName: "arrow.left", label: "Back") { dismiss() }
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Categories").font(.outfitMedium(23)).foregroundColor(Aura.text)
+                            Text("Emoji, names and colours for your entries.").font(.outfit(12.5)).foregroundColor(Aura.muted).lineLimit(1)
                         }
-                        .buttonStyle(.plain).accessibilityLabel("Back")
-                        Kick("Finance Tracker", color: Ink.ink)
-                        Spacer()
+                        Spacer(minLength: 0)
                     }
-                    .padding(.leading, -10).padding(.top, 8)
-                    MastheadTitle(text: "Categories", size: 54)
-                    Text("Emoji, names and colours for your entries.").font(.mono(11)).foregroundColor(Ink.muted).padding(.top, 2)
-                    DoubleRule().padding(.top, 10)
-                    InkTabs(labels: ["Expenses", "Income"], selection: $type)
-                    ForEach(store.categories(txType)) { c in row(c) }
+                    .padding(.top, 14)
+                    SegTabs(labels: ["Expenses", "Income"], selection: $type).padding(.top, 18)
+                    VStack(spacing: 0) {
+                        ForEach(Array(list.enumerated()), id: \.element.id) { i, c in row(c, divider: i < list.count - 1) }
+                    }
+                    .listCard()
+                    .padding(.top, 12)
                 }
                 .padding(.horizontal, Metrics.margin).padding(.bottom, 16)
             }
-            Button { editing = Category(name: "", emoji: "", color: Defaults.palette[0], type: txType) } label: {
-                Text("+ ADD CATEGORY").font(.monoMedium(11)).tracking(1.5).foregroundColor(Ink.ink)
-                    .frame(maxWidth: .infinity).frame(height: 52).overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: 1))
-            }
-            .buttonStyle(.plain).padding(.horizontal, Metrics.margin).padding(.bottom, 16)
+            GhostButton(title: "Add category") { editing = Category(name: "", emoji: "", color: Defaults.palette[0], type: txType) }
+                .padding(.horizontal, Metrics.margin).padding(.bottom, 16)
         }
-        .background(Ink.bg.ignoresSafeArea())
+        .background(PageBackground(glow: 0.7, card: true))
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $editing) { c in CategoryEditor(category: c).environmentObject(store) }
+        .sheet(item: $editing) { c in CategoryEditor(category: c).environmentObject(store).preferredColorScheme(.dark) }
     }
 
-    private func row(_ c: Category) -> some View {
+    private func row(_ c: Category, divider: Bool) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Text(c.emoji).font(.system(size: 20)).frame(width: 30).padding(.trailing, 10)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(c.name).font(.serif(20)).foregroundColor(Ink.ink).lineLimit(1)
-                    HStack(spacing: 8) {
-                        Rectangle().fill(Color(hexString: c.color)).frame(width: 14, height: 4)
-                        if c.isDefault { Text("Default").font(.mono(10)).foregroundColor(Ink.muted) }
+            HStack(spacing: 12) {
+                EmojiTile(emoji: c.emoji, color: c.color)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(c.name).font(.outfitMedium(15)).foregroundColor(Aura.text).lineLimit(1)
+                    HStack(spacing: 7) {
+                        Circle().fill(Color(hexString: c.color)).frame(width: 8, height: 8)
+                        if c.isDefault { Text("Default").font(.outfit(12.5)).foregroundColor(Aura.muted) }
                     }
                 }
                 Spacer(minLength: 8)
                 Button { editing = c } label: {
-                    Image(systemName: "pencil").font(.system(size: 17)).foregroundColor(Ink.secondary).frame(width: 40, height: 40)
+                    Image(systemName: "pencil").font(.system(size: 16)).foregroundColor(Aura.secondary).frame(width: 40, height: 40)
                 }
                 .buttonStyle(.plain).accessibilityLabel("Edit")
                 if !c.isDefault {
                     Button { store.delete(c) } label: {
-                        Image(systemName: "trash").font(.system(size: 16)).foregroundColor(Ink.expense).frame(width: 40, height: 40)
+                        Image(systemName: "trash").font(.system(size: 15)).foregroundColor(Aura.danger).frame(width: 40, height: 40)
                     }
                     .buttonStyle(.plain).accessibilityLabel("Delete")
                 }
             }
-            .padding(.vertical, 7)
-            DottedRule()
+            .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 10)
+            if divider { RowDivider() }
         }
     }
 }
@@ -147,42 +158,43 @@ struct CategoryEditor: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(category.name.isEmpty ? "New category" : "Edit category").font(.serifItalic(30)).foregroundColor(Ink.ink)
+                    Text(category.name.isEmpty ? "New category" : "Edit category").font(.outfitMedium(20)).foregroundColor(Aura.text)
                     Spacer()
                     Button { dismiss() } label: { LinkLabel("Cancel") }.buttonStyle(.plain)
                 }
-                .padding(.top, 22)
-                HStack(alignment: .top, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Kick("Emoji")
-                        TextField("🎮", text: $category.emoji).font(.system(size: 24)).multilineTextAlignment(.center).padding(.vertical, 8)
-                        Rule()
+                .padding(.top, 22).padding(.horizontal, 4)
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        FormLabel("Emoji")
+                        TextField("", text: $category.emoji, prompt: Text("🎮"))
+                            .font(.system(size: 22)).multilineTextAlignment(.center)
+                            .padding(.vertical, 12).glass(radius: 16)
                     }
-                    .frame(width: 72)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Kick("Name")
-                        TextField("e.g. Gaming", text: $category.name).font(.serif(22)).foregroundColor(Ink.ink).padding(.vertical, 9)
-                        Rule()
+                    .frame(width: 76)
+                    VStack(alignment: .leading, spacing: 8) {
+                        FormLabel("Name")
+                        GlassField(placeholder: "e.g. Gaming", text: $category.name, size: 17)
                     }
                 }
                 .padding(.top, 18)
-                Kick("Colour").padding(.top, 20)
-                FlowLayout(spacing: 8, lineSpacing: 8) {
+                FormLabel("Colour").padding(.top, 20)
+                FlowLayout(spacing: 10, lineSpacing: 10) {
                     ForEach(Defaults.palette, id: \.self) { hex in
+                        let chosen = category.color.caseInsensitiveCompare(hex) == .orderedSame
                         Button { category.color = hex } label: {
-                            Rectangle().fill(Color(hexString: hex)).frame(width: 44, height: 34)
-                                .overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: category.color.caseInsensitiveCompare(hex) == .orderedSame ? 3 : 0))
+                            Circle().fill(Color(hexString: hex)).frame(width: 40, height: 40)
+                                .overlay(Circle().strokeBorder(Color.white, lineWidth: chosen ? 3 : 0))
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.top, 8)
-                if !problem.isEmpty { Text(problem).font(.mono(11)).foregroundColor(Ink.expense).padding(.top, 14) }
+                .padding(.top, 10)
+                if !problem.isEmpty { Text(problem).font(.outfit(13)).foregroundColor(Aura.expenseInk).padding(.top, 14) }
                 PrimaryButton(title: "Save category") { save() }.padding(.top, 22)
             }
             .padding(.horizontal, Metrics.margin).padding(.bottom, 30)
         }
-        .background(Ink.card.ignoresSafeArea())
+        .background(Aura.card.ignoresSafeArea())
     }
 
     private func save() {

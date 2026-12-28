@@ -66,30 +66,23 @@ jobs:
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
             sips -s format jpeg -s formatOptions 72 -Z 1300 "raw/$name.png" --out "$OUT/$name.jpg" > /dev/null
           }
-          set_look() { xcrun simctl ui "$UDID" appearance "$1"; sleep 1; }
-          set_look light
-          shot light_home             -uiScreen home
-          shot light_home_2           -uiScreen home -uiAnchor "Where it went"
-          shot light_home_3           -uiScreen home -uiAnchor "Coming up"
-          shot light_activity         -uiScreen activity
-          shot light_reports          -uiScreen reports
-          shot light_reports_trend    -uiScreen reports -uiAnchor "Trend"
-          shot light_reports_table    -uiScreen reports -uiAnchor "By category"
-          shot light_reports_pace     -uiScreen reports -uiAnchor "Pace"
-          shot light_reports_notes    -uiScreen reports -uiAnchor "Top notes"
-          shot light_income           -uiScreen reports -uiTab 1
-          shot light_cashflow         -uiScreen reports -uiTab 2
-          shot light_cashflow_2       -uiScreen reports -uiTab 2 -uiAnchor "Income statement"
-          shot light_cashflow_flow    -uiScreen reports -uiTab 2 -uiAnchor "Where it went"
-          shot light_cashflow_bars    -uiScreen reports -uiTab 2 -uiAnchor "In and out"
-          shot light_planned          -uiScreen planned
-          shot light_entry            -uiScreen entry
-          shot light_settings         -uiScreen settings
-          set_look dark
-          shot dark_home              -uiScreen home
-          shot dark_reports           -uiScreen reports
-          shot dark_cashflow          -uiScreen reports -uiTab 2
-          shot dark_planned           -uiScreen planned
+          shot home                   -uiScreen home
+          shot home_2                 -uiScreen home -uiAnchor "Upcoming"
+          shot home_3                 -uiScreen home -uiAnchor "Recent"
+          shot activity               -uiScreen activity
+          shot reports                -uiScreen reports
+          shot reports_trend          -uiScreen reports -uiAnchor "Trend"
+          shot reports_table          -uiScreen reports -uiAnchor "By category"
+          shot reports_pace           -uiScreen reports -uiAnchor "Pace"
+          shot reports_notes          -uiScreen reports -uiAnchor "Top notes"
+          shot income                 -uiScreen reports -uiTab 1
+          shot cashflow               -uiScreen reports -uiTab 2
+          shot cashflow_2             -uiScreen reports -uiTab 2 -uiAnchor "Income statement"
+          shot cashflow_flow          -uiScreen reports -uiTab 2 -uiAnchor "Where it went"
+          shot cashflow_bars          -uiScreen reports -uiTab 2 -uiAnchor "In and out"
+          shot planned                -uiScreen planned
+          shot entry                  -uiScreen entry
+          shot settings               -uiScreen settings
           ls -la "$OUT"
       - name: Save the screenshots to the branch
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
