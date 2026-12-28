@@ -1,0 +1,102 @@
+name: iOS build
+
+# Compiles the iOS app for the simulator whenever its sources change. No signing; nothing is published.
+# When run by hand, or when the commit message contains [screenshots], it also runs the app in the
+# simulator on sample data and commits screenshots to ios/screenshots on the same branch.
+on:
+  push:
+    paths:
+      - "ios/FinanceTracker/**"
+      - "ios/FinanceTracker.xcodeproj/**"
+      - "ios/tools/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to commit the screenshots
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUNDLE_ID: io.github.amyth-create.financetracker
+
+jobs:
+  build:
+    # Intel image: GitHub's arm64 macOS runners are short of capacity and jobs there are often never picked up.
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/FinanceTracker.xcodeproj \
+            -scheme FinanceTracker \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+      - name: Screenshots
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
+        run: |
+          set -e
+          APP=$(find build/Build/Products -name FinanceTracker.app -maxdepth 2 | head -1)
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          ds=[d for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name'].startswith('iPhone')]
+          pick=[d for d in ds if d['name'] in ('iPhone 16','iPhone 15','iPhone 16e','iPhone 17')] or ds
+          print(pick[0]['udid'])")
+          echo "simulator $UDID, app $APP"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$UDID" "$APP"
+          OUT=ios/screenshots; rm -rf "$OUT"; mkdir -p "$OUT" raw
+          shot() {  # name, then launch arguments
+            local name=$1; shift
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" -uiSeed YES "$@" > /dev/null
+            sleep 4
+            xcrun simctl io "$UDID" screenshot "raw/$name.png" > /dev/null 2>&1
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+            sips -s format jpeg -s formatOptions 72 -Z 1300 "raw/$name.png" --out "$OUT/$name.jpg" > /dev/null
+          }
+          set_look() { xcrun simctl ui "$UDID" appearance "$1"; sleep 1; }
+          set_look light
+          shot light_home             -uiScreen home
+          shot light_home_2           -uiScreen home -uiAnchor "Where it went"
+          shot light_home_3           -uiScreen home -uiAnchor "Coming up"
+          shot light_activity         -uiScreen activity
+          shot light_reports          -uiScreen reports
+          shot light_reports_trend    -uiScreen reports -uiAnchor "Trend"
+          shot light_reports_table    -uiScreen reports -uiAnchor "By category"
+          shot light_reports_pace     -uiScreen reports -uiAnchor "Pace"
+          shot light_reports_notes    -uiScreen reports -uiAnchor "Top notes"
+          shot light_income           -uiScreen reports -uiTab 1
+          shot light_cashflow         -uiScreen reports -uiTab 2
+          shot light_cashflow_2       -uiScreen reports -uiTab 2 -uiAnchor "Income statement"
+          shot light_cashflow_flow    -uiScreen reports -uiTab 2 -uiAnchor "Where it went"
+          shot light_cashflow_bars    -uiScreen reports -uiTab 2 -uiAnchor "In and out"
+          shot light_planned          -uiScreen planned
+          shot light_entry            -uiScreen entry
+          shot light_settings         -uiScreen settings
+          set_look dark
+          shot dark_home              -uiScreen home
+          shot dark_reports           -uiScreen reports
+          shot dark_cashflow          -uiScreen reports -uiTab 2
+          shot dark_planned           -uiScreen planned
+          ls -la "$OUT"
+      - name: Save the screenshots to the branch
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios/screenshots
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -q -m "Update iOS screenshots from the simulator"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::The branch moved on; screenshots from this run were not saved."

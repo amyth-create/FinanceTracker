@@ -119,6 +119,14 @@ class ScreenshotTest {
             tab(R.id.transactions); shoot(sc, "${prefix}_activity")
             sc.onActivity { it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_transactions).scrollBy(0, 900) }
             settle(500); shoot(sc, "${prefix}_activity_2")
+            sc.onActivity {
+                it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_transactions).scrollToPosition(0)
+                it.findViewById<android.view.View>(R.id.btn_search).performClick()
+                it.findViewById<android.widget.EditText>(R.id.et_search).setText("shop")
+            }
+            settle(1200); shoot(sc, "${prefix}_activity_search")
+            sc.onActivity { it.findViewById<android.view.View>(R.id.btn_close_search).performClick() }
+            settle(500)
             tab(R.id.reports); shoot(sc, "${prefix}_reports")
             for ((i, y) in listOf(1250, 2500, 3750).withIndex()) {
                 sc.onActivity { scrollReports(it, y) }; settle(600); shoot(sc, "${prefix}_reports_${i + 2}")
@@ -130,6 +138,7 @@ class ScreenshotTest {
             sc.onActivity { it.findViewById<SegmentedControl>(R.id.tabs).select(2, notify = true) }
             settle(); shoot(sc, "${prefix}_cashflow")
             sc.onActivity { scrollReports(it, 1250) }; settle(600); shoot(sc, "${prefix}_cashflow_2")
+            sc.onActivity { scrollReports(it, 2600) }; settle(600); shoot(sc, "${prefix}_cashflow_3")
             tab(R.id.planned); shoot(sc, "${prefix}_planned")
             sc.onActivity { it.findViewById<android.view.View>(R.id.fab_add_planned).performClick() }
             settle(1200); shootDialog("${prefix}_dialog_plan")
@@ -138,6 +147,11 @@ class ScreenshotTest {
             settle(); shoot(sc, "${prefix}_settings")
             sc.onActivity { it.findViewById<android.view.View>(R.id.row_categories).performClick() }
             settle(); shoot(sc, "${prefix}_categories")
+            sc.onActivity {
+                it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_categories).getChildAt(1)
+                    ?.findViewById<android.view.View>(R.id.btn_edit)?.performClick()
+            }
+            settle(1200); shootDialog("${prefix}_dialog_category")
             sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; settle(800)
             sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; settle(800)
             sc.onActivity { it.findViewById<android.view.View>(R.id.fab_add).performClick() }
