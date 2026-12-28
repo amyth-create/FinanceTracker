@@ -63,6 +63,10 @@ jobs:
             xcrun simctl launch "$UDID" "$BUNDLE_ID" -uiSeed YES "$@" > /dev/null
             sleep 4
             xcrun simctl io "$UDID" screenshot "raw/$name.png" > /dev/null 2>&1
+            # A screenshot of the phone's home screen means the app was gone: say so instead of saving it quietly.
+            if ! xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q "$BUNDLE_ID"; then
+              echo "::warning::$name: the app was not running when its screenshot was taken"
+            fi
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
             sips -s format jpeg -s formatOptions 72 -Z 1300 "raw/$name.png" --out "$OUT/$name.jpg" > /dev/null
           }
@@ -84,6 +88,28 @@ jobs:
           shot entry                  -uiScreen entry
           shot settings               -uiScreen settings
           ls -la "$OUT"
+          # If the app crashed on any launch, print why.
+          for f in ~/Library/Logs/DiagnosticReports/FinanceTracker*; do
+            [ -e "$f" ] || continue
+            echo "::group::crash report $(basename "$f")"
+            python3 - "$f" <<'PY'
+          import json, sys
+          raw = open(sys.argv[1], errors="replace").read()
+          body = raw.partition("\n")[2]
+          try:
+              d = json.loads(body)
+          except Exception:
+              print(raw[:6000]); sys.exit(0)
+          for k in ("exception", "termination", "asi", "lastExceptionBacktrace"):
+              if k in d: print(k, json.dumps(d[k])[:1500])
+          images = d.get("usedImages", [])
+          for t in d.get("threads", []):
+              if t.get("triggered"):
+                  for fr in t.get("frames", [])[:45]:
+                      print(" ", images[fr["imageIndex"]].get("name"), fr.get("symbol"), fr.get("symbolLocation"))
+          PY
+            echo "::endgroup::"
+          done
       - name: Save the screenshots to the branch
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
         run: |
