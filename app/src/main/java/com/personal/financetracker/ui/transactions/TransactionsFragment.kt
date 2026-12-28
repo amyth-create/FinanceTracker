@@ -57,10 +57,9 @@ class TransactionsFragment : Fragment() {
         binding.btnCloseSearch.setOnClickListener { toggleSearch(false) }
         binding.etSearch.doAfterTextChanged { viewModel.search.value = it?.toString().orEmpty() }
 
-        binding.chipAll.setOnClickListener { viewModel.filter.value = "all" }
-        binding.chipExpense.setOnClickListener { viewModel.filter.value = "expense" }
-        binding.chipIncome.setOnClickListener { viewModel.filter.value = "income" }
-        binding.chipAll.isChecked = true
+        val filters = listOf("all", "expense", "income")
+        binding.segFilter.select(filters.indexOf(viewModel.filter.value).coerceAtLeast(0))
+        binding.segFilter.onSelected = { viewModel.filter.value = filters[it] }
 
         viewModel.listing.observe(viewLifecycleOwner) { l ->
             val lm = binding.rvTransactions.layoutManager as LinearLayoutManager

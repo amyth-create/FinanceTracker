@@ -17,7 +17,6 @@ import com.personal.financetracker.R
 import com.personal.financetracker.data.Category
 import com.personal.financetracker.data.Transaction
 import com.personal.financetracker.databinding.FragmentAddTransactionBinding
-import com.personal.financetracker.ui.common.color
 import com.personal.financetracker.util.Formatters
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -84,8 +83,6 @@ class AddTransactionFragment : Fragment() {
         selectedType = type
         val isExpense = type == "expense"
         binding.btnSave.setText(if (isExpense) R.string.save_expense else R.string.save_income)
-        binding.btnSave.backgroundTintList = ContextCompat.getColorStateList(requireContext(), if (isExpense) R.color.expense else R.color.income)
-        binding.btnSave.setTextColor(requireContext().color(if (isExpense) R.color.white else R.color.on_accent))
         (if (isExpense) viewModel.expenseCategories.value else viewModel.incomeCategories.value)?.let { buildChips(it) }
     }
 

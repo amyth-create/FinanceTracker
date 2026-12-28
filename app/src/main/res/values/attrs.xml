@@ -3,4 +3,7 @@
     <declare-styleable name="SegmentedControl">
         <attr name="segments" format="string"/>
     </declare-styleable>
+    <declare-styleable name="PeriodPickerView">
+        <attr name="compact" format="boolean"/>
+    </declare-styleable>
 </resources>

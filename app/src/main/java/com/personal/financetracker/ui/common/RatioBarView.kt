@@ -4,12 +4,11 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import com.personal.financetracker.R
 
-/** A rounded horizontal bar filled to [fraction] (0..1). Optionally shows a second ghost fraction. */
+/** A flat ink bar filled to [fraction] (0..1) of its width: the proportion under a row. No track unless one is set. */
 class RatioBarView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
@@ -17,16 +16,14 @@ class RatioBarView @JvmOverloads constructor(
     /** Sets the fill immediately (no animation). */
     var fraction: Float = 0f
         set(v) { field = v.coerceIn(0f, 1f); animator?.cancel(); invalidate() }
-    var ghostFraction: Float = 0f
-        set(v) { field = v.coerceIn(0f, 1f); invalidate() }
-    var barColor: Int = context.color(R.color.accent)
+    var barColor: Int = context.color(R.color.ink)
         set(v) { field = v; invalidate() }
-    var trackColor: Int = context.color(R.color.bg_elevated)
+    /** Transparent by default: the row's dotted rule is the track. */
+    var trackColor: Int = 0
         set(v) { field = v; invalidate() }
 
     private var animator: ValueAnimator? = null
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rect = RectF()
+    private val paint = Paint()
 
     /** Animates the fill from its current value to [target]. */
     fun animateTo(target: Float, delay: Long = 0, duration: Long = Anim.SLOW) {
@@ -48,16 +45,8 @@ class RatioBarView @JvmOverloads constructor(
         set(v) { val a = animator; animator = null; fraction = v; animator = a }
 
     override fun onDraw(canvas: Canvas) {
-        val h = height.toFloat(); val w = width.toFloat(); val r = h / 2
-        paint.color = trackColor
-        rect.set(0f, 0f, w, h); canvas.drawRoundRect(rect, r, r, paint)
-        if (ghostFraction > 0f) {
-            paint.color = barColor.withAlpha(70)
-            rect.set(0f, 0f, maxOf(w * ghostFraction, h), h); canvas.drawRoundRect(rect, r, r, paint)
-        }
-        if (fraction > 0f) {
-            paint.color = barColor
-            rect.set(0f, 0f, maxOf(w * fraction, h), h); canvas.drawRoundRect(rect, r, r, paint)
-        }
+        val h = height.toFloat(); val w = width.toFloat()
+        if (trackColor != 0) { paint.color = trackColor; canvas.drawRect(0f, 0f, w, h, paint) }
+        if (fraction > 0f) { paint.color = barColor; canvas.drawRect(0f, 0f, maxOf(w * fraction, dp(2f)), h, paint) }
     }
 }

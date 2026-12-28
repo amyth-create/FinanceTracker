@@ -17,6 +17,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // `./gradlew assembleDebug -PsideBySide` builds a copy that installs next to an existing
+            // Finance Tracker (its own data, same name) instead of replacing it.
+            if (project.hasProperty("sideBySide")) applicationIdSuffix = ".redesign"
+        }
         release {
             isMinifyEnabled = false
         }
@@ -27,6 +32,9 @@ android {
     }
     kotlinOptions {
         jvmTarget = "1.8"
+    }
+    testOptions {
+        unitTests { isIncludeAndroidResources = true }
     }
     buildFeatures {
         viewBinding = true
@@ -59,12 +67,11 @@ dependencies {
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
-    // Charts
-    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
-
     // RecyclerView
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
     // Unit tests (pure-Kotlin domain layer)
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("androidx.test:core:1.5.0")
 }

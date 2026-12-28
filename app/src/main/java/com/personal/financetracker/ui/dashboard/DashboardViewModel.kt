@@ -18,7 +18,10 @@ data class DashboardData(
     val balance: Double,
     val summary: PeriodSummary,
     val previous: PeriodSummary,
-    val topCategories: List<CategoryStat>,
+    /** All spending categories of the period, largest first. */
+    val categories: List<CategoryStat>,
+    /** Spending on each day of the period. */
+    val daily: List<Double>,
     val upcoming: List<PlannedPayment>,
     val recurring: List<RecurringItem>,
     val recent: List<Transaction>,
@@ -38,7 +41,8 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
             balance = txs.sumOf { if (it.type == TYPE_INCOME) it.amount else -it.amount },
             summary = Analytics.summary(txs, p),
             previous = Analytics.summary(txs, p.previous()),
-            topCategories = Analytics.categories(txs, p, TYPE_EXPENSE, p.previous()).take(4),
+            categories = Analytics.categories(txs, p, TYPE_EXPENSE, p.previous()),
+            daily = Analytics.perDay(txs, p, TYPE_EXPENSE),
             upcoming = planned.filter { !it.isDone && it.plannedDate <= horizon }.sortedBy { it.plannedDate }.take(5),
             recurring = Analytics.recurring(txs, 5),
             recent = txs.take(5),

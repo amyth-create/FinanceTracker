@@ -1,0 +1,22 @@
+{
+  "name": "Paper",
+  "source": "the Statement direction (design/prototype/statement.html)",
+  "note": "Warm paper and ink. There is no brand colour: the accent is ink itself, red and green are ink colours for flags and money in.",
+  "launcher": {"bg": "#1A1814", "bar": "#F3EEE3", "accent": "#C4391F"},
+  "light": {
+    "bg": "#F3EEE3", "bg_card": "#F8F4EB", "bg_elevated": "#E9E2D4", "bg_hover": "#DDD5C4",
+    "accent": "#1A1814", "on_accent": "#F3EEE3", "accent_ink": "#1A1814", "accent_dark": "#000000", "accent_dim": "#E9E2D4",
+    "ink": "#1A1814", "on_ink": "#F3EEE3",
+    "income": "#1F6B45", "expense": "#B8331A", "warning": "#7A5600", "info": "#0B5E85",
+    "text_primary": "#1A1814", "text_secondary": "#4A453C", "text_muted": "#676053", "text_faint": "#B9B1A2",
+    "series_prev": "#8D8679", "series_rest": "#CFC7B6"
+  },
+  "dark": {
+    "bg": "#161412", "bg_card": "#1E1B18", "bg_elevated": "#2A2622", "bg_hover": "#37322C",
+    "accent": "#EFE8D8", "on_accent": "#161412", "accent_ink": "#EFE8D8", "accent_dark": "#D8D0BE", "accent_dim": "#2A2622",
+    "ink": "#EFE8D8", "on_ink": "#161412",
+    "income": "#7FCB9F", "expense": "#F0755C", "warning": "#FFD11A", "info": "#7CCDF2",
+    "text_primary": "#EFE8D8", "text_secondary": "#BDB5A5", "text_muted": "#958D7F", "text_faint": "#4D473F",
+    "series_prev": "#7A7367", "series_rest": "#4D473F"
+  }
+}

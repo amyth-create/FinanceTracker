@@ -29,8 +29,8 @@ class TransactionSectionAdapter(
     inner class HeaderVH(val b: ItemDateHeaderBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(h: TxRow.Header) {
             b.tvDate.text = Formatters.formatRelativeDay(h.date)
-            b.tvTotal.text = Formatters.formatSigned(h.net)
-            b.tvTotal.setTextColor(b.root.context.color(if (h.net >= 0) R.color.income else R.color.text_secondary))
+            b.tvTotal.text = Formatters.formatSignedPlain(h.net)
+            b.tvTotal.setTextColor(b.root.context.color(if (h.net >= 0) R.color.income else R.color.text_muted))
         }
     }
 

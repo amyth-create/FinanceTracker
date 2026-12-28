@@ -1,31 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@drawable/row_ripple">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingVertical="11dp">
-
-        <TextView android:id="@+id/tv_emoji" style="@style/IconTile" android:layout_marginEnd="12dp"/>
-
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:orientation="vertical">
-            <TextView android:id="@+id/tv_title" style="@style/Text.BodyBold"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:maxLines="1" android:ellipsize="end"/>
-            <TextView android:id="@+id/tv_sub" style="@style/Text.Caption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end"/>
+<!-- An entry: date, what it was, how much. Used by every list of transactions. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/row_ripple">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:paddingVertical="@dimen/row_pad">
+        <TextView android:id="@+id/tv_date" style="@style/Text.Muted" android:layout_width="56dp" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textSize="10.5sp" android:letterSpacing="0.04" android:textAllCaps="true" android:maxLines="1"/>
+        <TextView android:id="@+id/tv_emoji" style="@style/IconTile" android:visibility="gone"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tv_title" style="@style/Text.Name" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/tv_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textSize="10sp" android:letterSpacing="0.04" android:maxLines="1" android:ellipsize="end"/>
         </LinearLayout>
-
-        <TextView android:id="@+id/tv_amount" style="@style/Text.BodyBold"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="12dp" android:textSize="15sp"/>
+        <TextView android:id="@+id/tv_amount" style="@style/Text.Amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_marginTop="5dp"/>
     </LinearLayout>
-
-    <View android:id="@+id/divider" android:layout_width="match_parent" android:layout_height="1dp"
-        android:layout_marginStart="54dp" android:background="@color/border"/>
+    <com.personal.financetracker.ui.common.DottedLineView android:id="@+id/divider" style="@style/RowRule"/>
 </LinearLayout>

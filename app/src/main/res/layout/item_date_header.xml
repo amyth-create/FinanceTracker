@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingTop="20dp"
-    android:paddingBottom="4dp">
-
-    <TextView android:id="@+id/tv_date" style="@style/Text.Overline"
-        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-        android:textColor="@color/text_secondary"/>
-
-    <TextView android:id="@+id/tv_total" style="@style/Text.Muted"
-        android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold"/>
+<!-- A group heading inside a list: the day (or "Upcoming"), its total, and a rule. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="26dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom" android:paddingBottom="7dp">
+        <TextView android:id="@+id/tv_date" style="@style/Text.Overline" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/text_primary"/>
+        <TextView android:id="@+id/tv_total" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/mono_medium" android:textSize="10.5sp"/>
+    </LinearLayout>
+    <View style="@style/Rule"/>
 </LinearLayout>

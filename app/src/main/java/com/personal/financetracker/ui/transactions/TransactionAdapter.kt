@@ -10,7 +10,6 @@ import com.personal.financetracker.R
 import com.personal.financetracker.data.Transaction
 import com.personal.financetracker.databinding.ItemTransactionBinding
 import com.personal.financetracker.ui.common.color
-import com.personal.financetracker.ui.common.tintTile
 import com.personal.financetracker.ui.common.visible
 import com.personal.financetracker.util.Formatters
 
@@ -18,12 +17,12 @@ import com.personal.financetracker.util.Formatters
 object TransactionRow {
     fun bind(b: ItemTransactionBinding, tx: Transaction, showDate: Boolean = true, showDivider: Boolean = true) {
         val ctx = b.root.context
-        b.tvEmoji.text = tx.categoryEmoji
-        b.tvEmoji.tintTile(tx.categoryColor)
+        b.tvDate.visible(showDate)
+        if (showDate) b.tvDate.text = Formatters.formatDateShort(tx.date)
         b.tvTitle.text = tx.note.ifBlank { tx.categoryName }
-        b.tvSub.text = if (showDate) "${tx.categoryName} · ${Formatters.formatDateShort(tx.date)}" else tx.categoryName
+        b.tvSub.text = tx.categoryName
         val isIncome = tx.type == "income"
-        b.tvAmount.text = (if (isIncome) "+" else "−") + Formatters.formatAmount(tx.amount)
+        b.tvAmount.text = (if (isIncome) "+" else "−") + Formatters.formatPlain(tx.amount)
         b.tvAmount.setTextColor(ctx.color(if (isIncome) R.color.income else R.color.text_primary))
         b.divider.visible(showDivider)
     }
