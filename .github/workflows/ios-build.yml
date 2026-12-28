@@ -58,15 +58,50 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           xcrun simctl install "$UDID" "$APP"
           OUT=ios/screenshots; rm -rf "$OUT"; mkdir -p "$OUT" raw
+          # What a screenshot shows, judged by its brightness: the app's screens are dark with light type,
+          # a launch screen is all black, and the phone's home screen is bright.
+          cat > look.py <<'PY'
+          import struct, subprocess, sys
+          if len(sys.argv) > 2:
+              bmp = sys.argv[2]   # for trying this out without sips
+          else:
+              bmp = "look.bmp"   # sips -z takes height, then width
+              subprocess.run(["sips", "-s", "format", "bmp", "-z", "24", "12", sys.argv[1], "--out", bmp], check=True, capture_output=True)
+          b = open(bmp, "rb").read()
+          offset, = struct.unpack_from("<I", b, 10)
+          width, height = struct.unpack_from("<ii", b, 18)
+          bpp, = struct.unpack_from("<H", b, 28)
+          step = bpp // 8
+          stride = (width * step + 3) // 4 * 4
+          rows = abs(height)
+          def brightness(top, bottom):
+              total = n = 0
+              for y in range(top, bottom):
+                  line = rows - 1 - y if height > 0 else y   # a BMP is stored bottom row first
+                  for x in range(width):
+                      at = offset + line * stride + x * step
+                      total += 0.0722 * b[at] + 0.7152 * b[at + 1] + 0.2126 * b[at + 2]; n += 1
+              return total / max(n, 1)
+          if brightness(0, rows) < 4: print("blank")
+          elif brightness(rows // 12, rows // 3) > 88: print("elsewhere")   # under the status bar, the top third
+          else: print("app")
+          PY
           shot() {  # name, then launch arguments
             local name=$1; shift
+            local tries=0 look=blank
             xcrun simctl launch "$UDID" "$BUNDLE_ID" -uiSeed YES "$@" > /dev/null
-            sleep 4
-            xcrun simctl io "$UDID" screenshot "raw/$name.png" > /dev/null 2>&1
-            # A screenshot of the phone's home screen means the app was gone: say so instead of saving it quietly.
-            if ! xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q "$BUNDLE_ID"; then
-              echo "::warning::$name: the app was not running when its screenshot was taken"
-            fi
+            # The runner is slow and now and then a launch does not come to the front: look at the picture,
+            # and wait or launch again until it shows the app.
+            while :; do
+              sleep 4
+              xcrun simctl io "$UDID" screenshot "raw/$name.png" > /dev/null 2>&1
+              look=$(python3 look.py "raw/$name.png" || echo app)
+              tries=$((tries + 1))
+              if [ "$look" = app ] || [ "$tries" -ge 6 ]; then break; fi
+              if [ "$look" = elsewhere ]; then xcrun simctl launch "$UDID" "$BUNDLE_ID" -uiSeed YES "$@" > /dev/null || true; fi
+            done
+            if [ "$look" != app ]; then echo "::warning::$name: after $((tries * 4)) s the screenshot still did not show the app ($look)"; fi
+            if [ "$tries" -gt 1 ]; then echo "$name: took $tries looks"; fi
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
             sips -s format jpeg -s formatOptions 72 -Z 1300 "raw/$name.png" --out "$OUT/$name.jpg" > /dev/null
           }

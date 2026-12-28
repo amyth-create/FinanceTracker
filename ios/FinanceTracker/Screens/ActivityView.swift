@@ -44,7 +44,10 @@ struct ActivityView: View {
                 .card()
                 .padding(.top, 22)
             }
-            ForEach(groups(list)) { g in day(g) }
+            // Lazy: a real history is thousands of rows, and only the days on screen need building.
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(groups(list)) { g in day(g) }
+            }
         }
     }
 
