@@ -52,10 +52,10 @@ struct SettingsView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             guard let text = try? String(contentsOf: url, encoding: .utf8) else { message = "That file could not be read."; showMessage = true; return }
             let r = store.importCSV(text)
-            var text = "Imported \(Fmt.entries(r.imported))"
-            if r.skipped > 0 { text += ", skipped \(r.skipped)" }
-            if r.newCategories > 0 { text += ", added \(r.newCategories) new categories" }
-            message = text + "."
+            var summary = "Imported \(Fmt.entries(r.imported))"
+            if r.skipped > 0 { summary += ", skipped \(r.skipped)" }
+            if r.newCategories > 0 { summary += ", added \(r.newCategories) new categories" }
+            message = summary + "."
             showMessage = true
             exportURL = store.txs.isEmpty ? nil : store.exportFile()
         }
