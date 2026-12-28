@@ -96,6 +96,7 @@ struct SectionHead<Trailing: View>: View {
             Rule()
         }
         .padding(.top, Metrics.section)
+        .id(title)
     }
 }
 

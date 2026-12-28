@@ -25,6 +25,16 @@ final class Store: ObservableObject {
         if categories.isEmpty { categories = Defaults.expense + Defaults.income; save() }
     }
 
+    /// A store filled with sample data in its own file, for screenshots. Real data is not touched.
+    static func sample() -> Store {
+        let s = Store(fileName: "sample.json")
+        s.categories = Defaults.expense + Defaults.income
+        s.txs = SampleData.entries()
+        s.planned = SampleData.planned()
+        s.save()
+        return s
+    }
+
     private static let decoder: JSONDecoder = { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }()
     private static let encoder: JSONEncoder = { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; return e }()
 

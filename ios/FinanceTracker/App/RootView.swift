@@ -38,6 +38,18 @@ struct RootView: View {
         .sheet(isPresented: $nav.showSettings) {
             SettingsView().environmentObject(store)
         }
+        .onAppear(perform: applyLaunchOptions)
+    }
+
+    private func applyLaunchOptions() {
+        switch LaunchOptions.screen {
+        case "activity": nav.tab = 1
+        case "reports": nav.tab = 2
+        case "planned": nav.tab = 3
+        case "entry": nav.entry = EntryTarget(tx: nil)
+        case "settings": nav.showSettings = true
+        default: break
+        }
     }
 }
 
@@ -74,14 +86,21 @@ struct Page<Content: View>: View {
     var bottomSpace: CGFloat = 110
     @ViewBuilder var content: () -> Content
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) { content() }
-                .padding(.horizontal, Metrics.margin)
-                .padding(.top, 4)
-                .padding(.bottom, bottomSpace)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { content() }
+                    .padding(.horizontal, Metrics.margin)
+                    .padding(.top, 4)
+                    .padding(.bottom, bottomSpace)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(Ink.bg)
+            .onAppear {
+                // Screenshots can ask to start at a section (see LaunchOptions).
+                guard let anchor = LaunchOptions.anchor else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(anchor, anchor: .top) }
+            }
         }
-        .background(Ink.bg)
     }
 }
 

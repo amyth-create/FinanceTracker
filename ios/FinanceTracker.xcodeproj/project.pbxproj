@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		424A431FD5D3308C8D19A526 /* FinanceTrackerApp.swift */ = {isa = PBXBuildFile; fileRef = 6AF6B6250E6A7674AAFBCAD4 /* FinanceTrackerApp.swift */; };
+		C2A87B11E87BA6CB97EABA30 /* LaunchOptions.swift */ = {isa = PBXBuildFile; fileRef = 851CF4481608984A3513B957 /* LaunchOptions.swift */; };
 		7BB31220EA9BBA719A7E36FC /* RootView.swift */ = {isa = PBXBuildFile; fileRef = 1A99610D34143E65F384B354 /* RootView.swift */; };
 		F2FEDCA1A304B2EDCCF30B3E /* Charts.swift */ = {isa = PBXBuildFile; fileRef = 6B39E0B17FB032861B38C5E9 /* Charts.swift */; };
 		FA1A22658A6F68DDA079E98B /* Components.swift */ = {isa = PBXBuildFile; fileRef = 3788E58910276A39B9CA6870 /* Components.swift */; };
@@ -34,6 +35,7 @@
 
 /* Begin PBXFileReference section */
 		6AF6B6250E6A7674AAFBCAD4 /* FinanceTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceTrackerApp.swift; sourceTree = "<group>"; };
+		851CF4481608984A3513B957 /* LaunchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchOptions.swift; sourceTree = "<group>"; };
 		1A99610D34143E65F384B354 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		6B39E0B17FB032861B38C5E9 /* Charts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charts.swift; sourceTree = "<group>"; };
 		3788E58910276A39B9CA6870 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
@@ -102,6 +104,7 @@
 			isa = PBXGroup;
 			children = (
 				6AF6B6250E6A7674AAFBCAD4 /* FinanceTrackerApp.swift */,
+				851CF4481608984A3513B957 /* LaunchOptions.swift */,
 				1A99610D34143E65F384B354 /* RootView.swift */,
 			);
 			path = App;
@@ -234,6 +237,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				424A431FD5D3308C8D19A526 /* FinanceTrackerApp.swift */,
+				C2A87B11E87BA6CB97EABA30 /* LaunchOptions.swift */,
 				7BB31220EA9BBA719A7E36FC /* RootView.swift */,
 				F2FEDCA1A304B2EDCCF30B3E /* Charts.swift */,
 				FA1A22658A6F68DDA079E98B /* Components.swift */,

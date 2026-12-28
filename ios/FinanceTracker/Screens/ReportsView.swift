@@ -58,7 +58,7 @@ struct ReportsView: View {
     @EnvironmentObject private var nav: Nav
     @State private var period = Period.currentMonth
     @State private var mode = CompareMode.previous
-    @State private var tab = 0
+    @State private var tab = LaunchOptions.reportTab
     @State private var pick: CategoryPick?
 
     var body: some View {
