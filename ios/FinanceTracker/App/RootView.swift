@@ -76,7 +76,7 @@ struct Page<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) { content() }
-                .padding(.horizontal, Layout.margin)
+                .padding(.horizontal, Metrics.margin)
                 .padding(.top, 4)
                 .padding(.bottom, bottomSpace)
                 .frame(maxWidth: .infinity, alignment: .leading)

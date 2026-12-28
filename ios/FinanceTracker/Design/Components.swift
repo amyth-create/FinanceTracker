@@ -53,7 +53,9 @@ struct HeroAmount: View {
     var color: Color = Ink.ink
     var body: some View {
         let cut = text.lastIndex(where: { $0 == "," }) ?? text.endIndex
-        (Text(String(text[..<cut])).font(.serif(size)) + Text(String(text[cut...])).font(.serif(size * 0.52)))
+        let whole = Text(String(text[..<cut])).font(.serif(size))
+        let rest = Text(String(text[cut...])).font(.serif(size * 0.52))
+        Prose.join([whole, rest])
             .tracking(-size * 0.03)
             .foregroundColor(color)
             .lineLimit(1)
@@ -93,7 +95,7 @@ struct SectionHead<Trailing: View>: View {
             }
             Rule()
         }
-        .padding(.top, Layout.section)
+        .padding(.top, Metrics.section)
     }
 }
 
@@ -135,6 +137,12 @@ struct MastheadTitle: View {
 
 /// Sentences the app writes about your money. Figures are underlined; the point is in coloured italics.
 enum Prose {
+    /// Runs the parts together into one piece of text.
+    static func join(_ parts: [Text]) -> Text {
+        var out = Text("")
+        for p in parts { out = out + p }
+        return out
+    }
     static func plain(_ s: String, size: CGFloat = 22) -> Text { Text(s).font(.serif(size)).foregroundColor(Ink.ink) }
     static func figure(_ s: String, size: CGFloat = 22) -> Text { Text(s).font(.serif(size)).underline().foregroundColor(Ink.ink) }
     static func flag(_ s: String, good: Bool, size: CGFloat = 22) -> Text {

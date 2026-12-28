@@ -37,7 +37,7 @@ struct EntryFormView: View {
                     .buttonStyle(.plain).accessibilityLabel("Delete")
                 }
             }
-            .padding(.horizontal, Layout.margin - 10).padding(.top, 4)
+            .padding(.horizontal, Metrics.margin - 10).padding(.top, 4)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -45,17 +45,19 @@ struct EntryFormView: View {
                     DoubleRule().padding(.top, 8)
                     InkTabs(labels: ["Expense", "Income"], selection: $type)
 
-                    Kick("Amount").padding(.top, 18)
-                    AmountField(text: $amount).focused($amountFocused)
-                    Rule()
+                    Group {
+                        Kick("Amount").padding(.top, 18)
+                        AmountField(text: $amount).focused($amountFocused)
+                        Rule()
 
-                    Kick("Category").padding(.top, 22)
-                    FlowLayout {
-                        ForEach(store.categories(txType)) { c in
-                            Chip(text: c.emoji + " " + c.name, selected: categoryName == c.name) { categoryName = c.name }
+                        Kick("Category").padding(.top, 22)
+                        FlowLayout {
+                            ForEach(store.categories(txType)) { c in
+                                Chip(text: c.emoji + " " + c.name, selected: categoryName == c.name) { categoryName = c.name }
+                            }
                         }
+                        .padding(.top, 8)
                     }
-                    .padding(.top, 8)
 
                     Kick("Date").padding(.top, 20)
                     dateChips.padding(.top, 8)
@@ -66,11 +68,11 @@ struct EntryFormView: View {
 
                     if !problem.isEmpty { Text(problem).font(.mono(11)).foregroundColor(Ink.expense).padding(.top, 14) }
                 }
-                .padding(.horizontal, Layout.margin).padding(.bottom, 24)
+                .padding(.horizontal, Metrics.margin).padding(.bottom, 24)
             }
 
             PrimaryButton(title: txType == .expense ? "Save expense" : "Save income") { save() }
-                .padding(.horizontal, Layout.margin).padding(.bottom, 16).padding(.top, 4)
+                .padding(.horizontal, Metrics.margin).padding(.bottom, 16).padding(.top, 4)
         }
         .background(Ink.bg.ignoresSafeArea())
         .onAppear(perform: load)

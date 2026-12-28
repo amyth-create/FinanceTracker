@@ -15,7 +15,7 @@ struct PlannedView: View {
             MastheadBar { EmptyView() }
             MastheadTitle(text: "Planned")
             DoubleRule().padding(.top, 10)
-            KickRow(left: "Still to pay", right: String(upcoming.count) + " to pay · " + String(done.count) + " paid").padding(.top, 14)
+            KickRow(left: "Still to pay", right: tally(upcoming.count, done.count)).padding(.top, 14)
             HeroAmount(text: Fmt.amount(out), size: 60).padding(.top, 2)
             if inc > 0 {
                 Text("+" + Fmt.plain(inc) + " expected in").font(.monoMedium(12)).foregroundColor(Ink.income)
@@ -35,6 +35,8 @@ struct PlannedView: View {
         .overlay(alignment: .bottomTrailing) { FabPill(title: "Plan") { adding = true } }
         .sheet(isPresented: $adding) { PlanFormView().environmentObject(store) }
     }
+
+    private func tally(_ toPay: Int, _ paid: Int) -> String { "\(toPay) to pay · \(paid) paid" }
 
     @ViewBuilder private func group(_ title: String, _ items: [Planned]) -> some View {
         VStack(spacing: 7) {
@@ -99,13 +101,15 @@ struct PlanFormView: View {
                 .padding(.top, 22)
                 InkTabs(labels: ["Expense", "Income"], selection: $type).padding(.top, 10)
 
-                Kick("Amount").padding(.top, 18)
-                AmountField(text: $amount, size: 44)
-                Rule()
+                Group {
+                    Kick("Amount").padding(.top, 18)
+                    AmountField(text: $amount, size: 44)
+                    Rule()
 
-                Kick("What for").padding(.top, 20)
-                TextField("e.g. Flight to Berlin", text: $note).font(.serif(20)).foregroundColor(Ink.ink).padding(.vertical, 10)
-                Rule()
+                    Kick("What for").padding(.top, 20)
+                    TextField("e.g. Flight to Berlin", text: $note).font(.serif(20)).foregroundColor(Ink.ink).padding(.vertical, 10)
+                    Rule()
+                }
 
                 Kick("When").padding(.top, 20)
                 DatePicker("", selection: $date, displayedComponents: .date).labelsHidden().tint(Ink.ink).padding(.vertical, 6)
@@ -121,7 +125,7 @@ struct PlanFormView: View {
                 if !problem.isEmpty { Text(problem).font(.mono(11)).foregroundColor(Ink.expense).padding(.top, 14) }
                 PrimaryButton(title: "Add to plan") { save() }.padding(.top, 22)
             }
-            .padding(.horizontal, Layout.margin).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.margin).padding(.bottom, 30)
         }
         .background(Ink.card.ignoresSafeArea())
         .onChange(of: type) { _ in category = nil }

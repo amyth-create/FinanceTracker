@@ -40,7 +40,7 @@ struct SettingsView: View {
                     Prose.plain("Everything is stored on this device. No accounts, no internet, no tracking.")
                         .lineSpacing(2).padding(.top, 14).fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, Layout.margin).padding(.bottom, 32)
+                .padding(.horizontal, Metrics.margin).padding(.bottom, 32)
             }
             .background(Ink.bg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -52,8 +52,10 @@ struct SettingsView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             guard let text = try? String(contentsOf: url, encoding: .utf8) else { message = "That file could not be read."; showMessage = true; return }
             let r = store.importCSV(text)
-            message = "Imported " + Fmt.entries(r.imported) + (r.skipped > 0 ? ", skipped " + String(r.skipped) : "")
-                + (r.newCategories > 0 ? ", added " + String(r.newCategories) + " new categories" : "") + "."
+            var text = "Imported \(Fmt.entries(r.imported))"
+            if r.skipped > 0 { text += ", skipped \(r.skipped)" }
+            if r.newCategories > 0 { text += ", added \(r.newCategories) new categories" }
+            message = text + "."
             showMessage = true
             exportURL = store.txs.isEmpty ? nil : store.exportFile()
         }
@@ -93,13 +95,13 @@ struct CategoriesView: View {
                     InkTabs(labels: ["Expenses", "Income"], selection: $type)
                     ForEach(store.categories(txType)) { c in row(c) }
                 }
-                .padding(.horizontal, Layout.margin).padding(.bottom, 16)
+                .padding(.horizontal, Metrics.margin).padding(.bottom, 16)
             }
             Button { editing = Category(name: "", emoji: "", color: Defaults.palette[0], type: txType) } label: {
                 Text("+ ADD CATEGORY").font(.monoMedium(11)).tracking(1.5).foregroundColor(Ink.ink)
                     .frame(maxWidth: .infinity).frame(height: 52).overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: 1))
             }
-            .buttonStyle(.plain).padding(.horizontal, Layout.margin).padding(.bottom, 16)
+            .buttonStyle(.plain).padding(.horizontal, Metrics.margin).padding(.bottom, 16)
         }
         .background(Ink.bg.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -178,7 +180,7 @@ struct CategoryEditor: View {
                 if !problem.isEmpty { Text(problem).font(.mono(11)).foregroundColor(Ink.expense).padding(.top, 14) }
                 PrimaryButton(title: "Save category") { save() }.padding(.top, 22)
             }
-            .padding(.horizontal, Layout.margin).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.margin).padding(.bottom, 30)
         }
         .background(Ink.card.ignoresSafeArea())
     }

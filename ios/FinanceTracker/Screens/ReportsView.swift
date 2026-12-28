@@ -143,7 +143,7 @@ struct BreakdownSection: View {
                 Text("No change vs " + d.compare.mediumLabel).font(.mono(12)).foregroundColor(Ink.muted)
             } else {
                 Text(deltaText(diff, Analytics.pctChange(total, cmpTotal))).font(.monoMedium(12)).foregroundColor(deltaColor(diff, upIsGood: !isExpense))
-                Text("vs " + d.compare.mediumLabel + " · " + Fmt.plain(cmpTotal)).font(.mono(12)).foregroundColor(Ink.muted).lineLimit(1)
+                Text(verbatim: "vs \(d.compare.mediumLabel) · \(Fmt.plain(cmpTotal))").font(.mono(12)).foregroundColor(Ink.muted).lineLimit(1)
             }
         }
         .padding(.top, 2)
@@ -160,33 +160,37 @@ struct BreakdownSection: View {
     /// How much the biggest category accounts for, and what is left without it.
     private var finding: Text {
         guard let top = cats.first else { return Text("") }
-        var t = Prose.plain(top.name + " is ") + Prose.figure(Fmt.pctPlain(top.share)) + Prose.plain(" of the " + d.period.noun + ".")
+        var parts: [Text] = [Prose.plain("\(top.name) is "), Prose.figure(Fmt.pctPlain(top.share)), Prose.plain(" of the \(d.period.noun).")]
         let restCount = count - top.count
         let hasRest = cats.count > 1 && restCount > 0
         if hasRest {
-            t = t + Prose.plain(isExpense ? " Take it out and you spent " : " The rest brought in ")
-                + Prose.figure(Fmt.amount(total - top.amount)) + Prose.plain(" across " + Fmt.entries(restCount))
+            parts.append(Prose.plain(isExpense ? " Take it out and you spent " : " The rest brought in "))
+            parts.append(Prose.figure(Fmt.amount(total - top.amount)))
+            parts.append(Prose.plain(" across \(Fmt.entries(restCount))"))
         }
         let diff = total - cmpTotal
         if cmpTotal > 0 && diff != 0 {
-            t = t + Prose.plain(hasRest ? ", " : " Overall ")
-                + Prose.flag(Fmt.amount(abs(diff)) + (diff > 0 ? " more" : " less"), good: (diff > 0) != isExpense)
-                + Prose.plain(" than in " + d.compare.mediumLabel)
+            let direction = diff > 0 ? "more" : "less"
+            parts.append(Prose.plain(hasRest ? ", " : " Overall "))
+            parts.append(Prose.flag("\(Fmt.amount(abs(diff))) \(direction)", good: (diff > 0) != isExpense))
+            parts.append(Prose.plain(" than in \(d.compare.mediumLabel)"))
         }
-        return t + Prose.plain(".")
+        parts.append(Prose.plain("."))
+        return Prose.join(parts)
     }
 
     @ViewBuilder private var trend: some View {
         let pts = d.trend
         let avg = isExpense ? d.avgExpenseBefore : d.avgIncomeBefore
-        SectionHead("Trend", note: "last " + String(pts.count) + " " + d.period.noun + "s")
+        let span: String = "last \(pts.count) \(d.period.noun)s"
+        SectionHead("Trend", note: span)
         InkBarChart(bars: pts.enumerated().map { i, p in InkBar(label: p.period.shortLabel, value: isExpense ? p.expense : p.income, solid: i == pts.count - 1) },
                     average: avg, selected: $trendPick)
             .padding(.top, 12)
         HStack {
             if let i = trendPick, i < pts.count {
                 let p = pts[i]
-                let line = p.period.label + " · " + Fmt.amount(isExpense ? p.expense : p.income)
+                let line: String = "\(p.period.label) · \(Fmt.amount(isExpense ? p.expense : p.income))"
                 if i != pts.count - 1 {
                     // First tap prints the figure; tapping the caption opens that period.
                     Button { period = p.period } label: { Text(line + "  ·  open →").font(.mono(10.5)).foregroundColor(Ink.ink) }.buttonStyle(.plain)
@@ -220,7 +224,8 @@ struct BreakdownSection: View {
     @ViewBuilder private var table: some View {
         let same = d.period.shortLabel == d.compare.shortLabel
         let top = cats.first?.amount ?? 0
-        SectionHead(isExpense ? "By category" : "By source", note: String(cats.count) + " in use")
+        let inUse: String = "\(cats.count) in use"
+        SectionHead(isExpense ? "By category" : "By source", note: inUse)
         HStack(spacing: 0) {
             Spacer()
             Kick(same ? d.period.mediumLabel : d.period.shortLabel).frame(width: 68, alignment: .trailing)
@@ -275,9 +280,9 @@ struct BreakdownSection: View {
         .padding(.top, 8)
         if let now = d.paceCurrent.last, d.paceCurrent.count - 1 < d.paceCompare.count, d.paceCompare[d.paceCurrent.count - 1] > 0 {
             let diff = now - d.paceCompare[d.paceCurrent.count - 1]
-            (Prose.plain(d.period.isCurrent() ? "Day " + String(d.paceCurrent.count) + ": " : "By the end: ", size: 19)
-                + Prose.figure(Fmt.amount(abs(diff)) + (diff >= 0 ? " ahead" : " behind"), size: 19)
-                + Prose.plain(" of the same point in " + d.compare.mediumLabel + ".", size: 19))
+            let lead: String = d.period.isCurrent() ? "Day \(d.paceCurrent.count): " : "By the end: "
+            let gap: String = "\(Fmt.amount(abs(diff))) \(diff >= 0 ? "ahead" : "behind")"
+            Prose.join([Prose.plain(lead, size: 19), Prose.figure(gap, size: 19), Prose.plain(" of the same point in \(d.compare.mediumLabel).", size: 19)])
                 .padding(.top, 14).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -289,8 +294,8 @@ struct BreakdownSection: View {
                     selected: .constant(nil), height: 132)
             .allowsHitTesting(false).padding(.top, 12)
         if let p = peak, p.average > 0 {
-            (Prose.figure(p.label, size: 19) + Prose.plain(" costs you the most: about ", size: 19)
-                + Prose.figure(Fmt.amount(p.average), size: 19) + Prose.plain(" each.", size: 19))
+            Prose.join([Prose.figure(p.label, size: 19), Prose.plain(" costs you the most: about ", size: 19),
+                        Prose.figure(Fmt.amount(p.average), size: 19), Prose.plain(" each.", size: 19)])
                 .padding(.top, 14)
         }
     }
@@ -344,7 +349,7 @@ struct CashFlowSection: View {
 
     @ViewBuilder private var head: some View {
         let s = d.summary, c = d.compareSummary
-        let dayLine = d.period.isCurrent() ? "Day " + String(d.period.daysElapsed()) + " of " + String(d.period.dayCount) : String(d.period.dayCount) + " days"
+        let dayLine: String = d.period.isCurrent() ? "Day \(d.period.daysElapsed()) of \(d.period.dayCount)" : "\(d.period.dayCount) days"
         KickRow(left: "Net this period", right: dayLine).padding(.top, 14)
         HeroAmount(text: Fmt.signed(s.net)).padding(.top, 2)
         if c.txCount > 0 {
@@ -380,7 +385,8 @@ struct CashFlowSection: View {
 
     @ViewBuilder private var inAndOut: some View {
         let pts = d.cashFlow
-        SectionHead("In and out", note: "last " + String(pts.count) + " " + d.period.noun + "s")
+        let span: String = "last \(pts.count) \(d.period.noun)s"
+        SectionHead("In and out", note: span)
         InkBarChart(bars: pts.enumerated().map { i, p in InkBar(label: p.period.shortLabel, value: p.income, second: p.expense, solid: i == pts.count - 1) },
                     showValues: false, selected: $pairPick)
             .padding(.top, 12)
@@ -397,7 +403,7 @@ struct CashFlowSection: View {
     private func pairCaption(_ pts: [TrendPoint]) -> String {
         guard let i = pairPick, i < pts.count else { return "Tap a pair to read that " + d.period.noun }
         let p = pts[i]
-        return p.period.mediumLabel + " · in " + Fmt.chart(p.income) + " · out " + Fmt.chart(p.expense) + " · net " + Fmt.signedPlain(p.net)
+        return "\(p.period.mediumLabel) · in \(Fmt.chart(p.income)) · out \(Fmt.chart(p.expense)) · net \(Fmt.signedPlain(p.net))"
     }
 
     @ViewBuilder private var balance: some View {
@@ -409,7 +415,7 @@ struct CashFlowSection: View {
             InkLineChart(main: pts.map { $0.balance }, slots: n, xLabels: picks.map { ($0, pts[$0].period.shortLabel) },
                          showScale: false, showDots: n <= 14, endLabel: Fmt.plain(now.balance), height: 156)
                 .padding(.top, 12)
-            (Prose.plain("Now: ", size: 19) + Prose.figure(Fmt.amount(now.balance), size: 19) + Prose.plain(".", size: 19)).padding(.top, 12)
+            Prose.join([Prose.plain("Now: ", size: 19), Prose.figure(Fmt.amount(now.balance), size: 19), Prose.plain(".", size: 19)]).padding(.top, 12)
         }
     }
 }

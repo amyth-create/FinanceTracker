@@ -47,7 +47,7 @@ struct HomeView: View {
     // MARK: The figure and its ledger
 
     @ViewBuilder private func figure(_ s: PeriodSummary) -> some View {
-        let dayLine = period.isCurrent() ? "Day " + String(period.daysElapsed()) + " of " + String(period.dayCount) : String(period.dayCount) + " days"
+        let dayLine: String = period.isCurrent() ? "Day \(period.daysElapsed()) of \(period.dayCount)" : "\(period.dayCount) days"
         KickRow(left: "Net this period", right: dayLine).padding(.top, 14)
         HeroAmount(text: Fmt.signed(s.net)).padding(.top, 2)
         Rule().padding(.top, 6)
@@ -62,7 +62,8 @@ struct HomeView: View {
 
     @ViewBuilder private func strip(_ daily: [Double]) -> some View {
         let short = period.shortLabel
-        KickRow(left: "Spent per day", right: "1 – " + String(period.dayCount) + " " + short).padding(.top, 20)
+        let range: String = "1 – \(period.dayCount) \(short)"
+        KickRow(left: "Spent per day", right: range).padding(.top, 20)
         DayStrip(amounts: daily, elapsed: period.daysElapsed(), today: period.isCurrent() ? period.daysElapsed() - 1 : nil, selected: $pickedDay)
             .padding(.top, 8)
         HStack {
@@ -76,7 +77,7 @@ struct HomeView: View {
     private func stripCaption(_ daily: [Double], _ short: String) -> String {
         guard let i = pickedDay, i < daily.count else { return "Tap a day" }
         let what = i >= period.daysElapsed() ? "not yet" : (daily[i] > 0 ? "spent" : "nothing spent")
-        return String(i + 1) + " " + short + " · " + what
+        return "\(i + 1) \(short) · \(what)"
     }
 
     private func stripAmount(_ daily: [Double]) -> String {
@@ -90,21 +91,29 @@ struct HomeView: View {
         let month = period.headline
         if s.txCount == 0 { return Prose.plain("Nothing recorded in " + month + " yet.") }
         if s.expense <= 0 {
-            return Prose.plain("Nothing spent in " + month + " so far, and ") + Prose.figure(Fmt.amount(s.income)) + Prose.plain(" in.")
+            return Prose.join([Prose.plain("Nothing spent in \(month) so far, and "), Prose.figure(Fmt.amount(s.income)), Prose.plain(" in.")])
         }
-        var t: Text
+        var parts: [Text] = []
         if period.isCurrent() {
-            t = Prose.plain("You are spending about ") + Prose.figure(Fmt.amount(s.avgExpensePerDay))
-                + Prose.plain(" a day. At this pace " + month + " closes at ") + Prose.figure(Fmt.amount(s.projectedExpense))
+            parts.append(Prose.plain("You are spending about "))
+            parts.append(Prose.figure(Fmt.amount(s.avgExpensePerDay)))
+            parts.append(Prose.plain(" a day. At this pace \(month) closes at "))
+            parts.append(Prose.figure(Fmt.amount(s.projectedExpense)))
         } else {
-            t = Prose.plain("You spent about ") + Prose.figure(Fmt.amount(s.avgExpensePerDay))
-                + Prose.plain(" a day in " + month + ", ") + Prose.figure(Fmt.amount(s.expense)) + Prose.plain(" in all")
+            parts.append(Prose.plain("You spent about "))
+            parts.append(Prose.figure(Fmt.amount(s.avgExpensePerDay)))
+            parts.append(Prose.plain(" a day in \(month), "))
+            parts.append(Prose.figure(Fmt.amount(s.expense)))
+            parts.append(Prose.plain(" in all"))
         }
         if let pct = Analytics.pctChange(s.expense, prev.expense), pct != 0 {
-            t = t + Prose.plain(", ") + Prose.flag(Fmt.pctPlain(abs(pct)) + (pct > 0 ? " above" : " below"), good: pct < 0)
-                + Prose.plain(" " + period.previous.headline)
+            let direction = pct > 0 ? "above" : "below"
+            parts.append(Prose.plain(", "))
+            parts.append(Prose.flag("\(Fmt.pctPlain(abs(pct))) \(direction)", good: pct < 0))
+            parts.append(Prose.plain(" \(period.previous.headline)"))
         }
-        return t + Prose.plain(".")
+        parts.append(Prose.plain("."))
+        return Prose.join(parts)
     }
 
     // MARK: Sections
@@ -127,8 +136,8 @@ struct HomeView: View {
             .padding(.top, 10)
         }
         if !rest.isEmpty {
-            Text("+ " + String(rest.count) + " more · " + Fmt.plain(rest.reduce(0) { $0 + $1.amount }))
-                .font(.mono(11)).foregroundColor(Ink.muted).padding(.vertical, 10)
+            let more: String = "+ \(rest.count) more · \(Fmt.plain(rest.reduce(0) { $0 + $1.amount }))"
+            Text(more).font(.mono(11)).foregroundColor(Ink.muted).padding(.vertical, 10)
         }
     }
 

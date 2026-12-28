@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Intel image: GitHub's arm64 macOS runners are short of capacity and jobs there can wait indefinitely.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

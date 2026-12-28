@@ -53,7 +53,7 @@ struct CategoryDetailView: View {
                     Button { dismiss(); nav.entry = EntryTarget(tx: tx) } label: { EntryRow(tx: tx) }.buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, Layout.margin).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.margin).padding(.bottom, 30)
         }
         .background(Ink.card.ignoresSafeArea())
     }

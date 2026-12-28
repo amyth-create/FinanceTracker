@@ -56,7 +56,7 @@ enum Fonts {
     }
 }
 
-enum Layout {
+enum Metrics {
     static let margin: CGFloat = 22
     static let section: CGFloat = 34
 }
