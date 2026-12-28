@@ -17,8 +17,13 @@ concurrency:
 
 jobs:
   build:
-    # Intel image: GitHub's arm64 macOS runners are short of capacity and jobs there can wait indefinitely.
-    runs-on: macos-15-intel
+    # GitHub's macOS runners are often short of capacity and a job can wait until it is dropped,
+    # so the same build is requested on both kinds; either one finishing is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
