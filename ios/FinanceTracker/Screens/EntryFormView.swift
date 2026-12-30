@@ -1,12 +1,10 @@
 import SwiftUI
 
-/// New entry: a slip to fill in. Amount first, because that is what you came to write down.
+/// New entry. Amount first, because that is what you came to write down.
 struct EntryFormView: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
-
     var editing: Tx?
-
     @State private var type = 0
     @State private var amount = ""
     @State private var note = ""
@@ -23,34 +21,24 @@ struct EntryFormView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Button { dismiss() } label: {
-                    Image(systemName: "arrow.left").font(.system(size: 18)).foregroundColor(Ink.ink).frame(width: 40, height: 40)
-                }
-                .buttonStyle(.plain).accessibilityLabel("Back")
-                Kick("Finance Tracker", color: Ink.ink)
-                Spacer()
-                if editing != nil {
-                    Button { confirmDelete = true } label: {
-                        Image(systemName: "trash").font(.system(size: 17)).foregroundColor(Ink.expense).frame(width: 40, height: 40)
+            ZStack {
+                Text(editing == nil ? "New entry" : "Edit entry").font(.outfitMedium(17)).foregroundColor(Aura.text)
+                HStack {
+                    CircleButton(systemName: "arrow.left", label: "Back") { dismiss() }
+                    Spacer()
+                    if editing != nil {
+                        CircleButton(systemName: "trash", label: "Delete", tint: Aura.danger) { confirmDelete = true }
                     }
-                    .buttonStyle(.plain).accessibilityLabel("Delete")
                 }
             }
-            .padding(.horizontal, Metrics.margin - 10).padding(.top, 4)
-
+            .padding(.horizontal, Metrics.margin).padding(.top, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    MastheadTitle(text: editing == nil ? "New entry" : "Edit entry", size: 54)
-                    DoubleRule().padding(.top, 8)
-                    InkTabs(labels: ["Expense", "Income"], selection: $type)
-
+                    SegTabs(labels: ["Expense", "Income"], selection: $type).padding(.top, 18)
                     Group {
-                        Kick("Amount").padding(.top, 18)
+                        Overline("Amount").frame(maxWidth: .infinity).padding(.top, 28)
                         AmountField(text: $amount).focused($amountFocused)
-                        Rule()
-
-                        Kick("Category").padding(.top, 22)
+                        FormLabel("Category").padding(.top, 26)
                         FlowLayout {
                             ForEach(store.categories(txType)) { c in
                                 Chip(text: c.emoji + " " + c.name, selected: categoryName == c.name) { categoryName = c.name }
@@ -58,23 +46,18 @@ struct EntryFormView: View {
                         }
                         .padding(.top, 8)
                     }
-
-                    Kick("Date").padding(.top, 20)
+                    FormLabel("Date").padding(.top, 20)
                     dateChips.padding(.top, 8)
-
-                    Kick("Note (optional)").padding(.top, 20)
-                    TextField("What was this for?", text: $note).font(.serif(20)).foregroundColor(Ink.ink).padding(.vertical, 10)
-                    Rule()
-
-                    if !problem.isEmpty { Text(problem).font(.mono(11)).foregroundColor(Ink.expense).padding(.top, 14) }
+                    FormLabel("Note (optional)").padding(.top, 20)
+                    GlassField(placeholder: "What was this for?", text: $note).padding(.top, 8)
+                    if !problem.isEmpty { Text(problem).font(.outfit(13)).foregroundColor(Aura.expenseInk).padding(.top, 14).padding(.leading, 6) }
                 }
                 .padding(.horizontal, Metrics.margin).padding(.bottom, 24)
             }
-
             PrimaryButton(title: txType == .expense ? "Save expense" : "Save income") { save() }
                 .padding(.horizontal, Metrics.margin).padding(.bottom, 16).padding(.top, 4)
         }
-        .background(Ink.bg.ignoresSafeArea())
+        .background(PageBackground(glow: 0.7))
         .onAppear(perform: load)
         .onChange(of: type) { _ in
             if let n = categoryName, !store.categories(txType).contains(where: { $0.name == n }) { categoryName = nil }
@@ -95,7 +78,7 @@ struct EntryFormView: View {
         }
         if otherDay {
             DatePicker("", selection: $date, in: ...Date(), displayedComponents: .date)
-                .datePickerStyle(.graphical).labelsHidden().tint(Ink.ink)
+                .datePickerStyle(.graphical).labelsHidden().tint(Aura.accent)
         }
     }
 

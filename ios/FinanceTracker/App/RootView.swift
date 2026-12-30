@@ -18,7 +18,7 @@ struct RootView: View {
     @StateObject private var nav = Nav()
 
     var body: some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .bottom) {
             ZStack {
                 switch nav.tab {
                 case 0: HomeView()
@@ -28,16 +28,20 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            TabBar(selection: $nav.tab)
+            // The navigation floats over the screen; the button in its middle adds an entry from any tab.
+            TabBar(selection: $nav.tab) { nav.entry = EntryTarget(tx: nil) }
+                .padding(.horizontal, 14).padding(.bottom, 6)
         }
-        .background(Ink.bg.ignoresSafeArea())
+        .background(Aura.bg.ignoresSafeArea())
         .environmentObject(nav)
         .fullScreenCover(item: $nav.entry) { target in
-            EntryFormView(editing: target.tx).environmentObject(store)
+            EntryFormView(editing: target.tx).environmentObject(store).preferredColorScheme(.dark)
         }
         .sheet(isPresented: $nav.showSettings) {
-            SettingsView().environmentObject(store)
+            SettingsView().environmentObject(store).preferredColorScheme(.dark)
         }
+        // One theme: the app is dark whatever the system setting.
+        .preferredColorScheme(.dark)
         .onAppear(perform: applyLaunchOptions)
     }
 
@@ -53,49 +57,70 @@ struct RootView: View {
     }
 }
 
-/// Bottom navigation: four words in caps; an ink bar hangs from the double rule over the current one.
+/// Bottom navigation: a floating glass bar with four tabs, icon over label, and the round gradient
+/// add button raised in the middle.
 struct TabBar: View {
     @Binding var selection: Int
+    var add: () -> Void
     private let labels = ["Home", "Activity", "Reports", "Planned"]
+    private let icons = ["house.fill", "list.bullet.rectangle", "chart.bar", "calendar"]
 
     var body: some View {
-        VStack(spacing: 0) {
-            DoubleRule()
-            HStack(spacing: 0) {
-                ForEach(labels.indices, id: \.self) { i in
-                    Button { selection = i } label: { label(i) }.buttonStyle(.plain)
-                }
+        HStack(spacing: 0) {
+            tab(0)
+            tab(1)
+            Button(action: add) {
+                Image(systemName: "plus").font(.system(size: 22, weight: .medium)).foregroundColor(.white)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(Aura.gradient))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+                    .shadow(color: Aura.accentStart.opacity(0.4), radius: 12, x: 0, y: 6)
             }
+            .buttonStyle(.plain)
+            .offset(y: -14)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel("New entry")
+            tab(2)
+            tab(3)
         }
-        .background(Ink.bg)
+        .frame(height: 68)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Aura.border, lineWidth: 1))
     }
 
-    private func label(_ i: Int) -> some View {
-        Text(labels[i].uppercased()).font(.monoMedium(10)).tracking(1.4)
-            .foregroundColor(i == selection ? Ink.ink : Ink.muted)
-            .frame(maxWidth: .infinity).frame(height: 50)
-            .overlay(alignment: .top) {
-                Rectangle().fill(Ink.ink).frame(width: 44, height: 5).offset(y: -4).opacity(i == selection ? 1 : 0)
+    private func tab(_ i: Int) -> some View {
+        Button { selection = i } label: {
+            VStack(spacing: 4) {
+                Image(systemName: icons[i]).font(.system(size: 19))
+                Text(labels[i]).font(.outfit(10.5))
             }
+            .foregroundColor(i == selection ? Color.white : Color.white.opacity(0.5))
+            .frame(maxWidth: .infinity).frame(height: 68)
             .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
-/// A screen that scrolls, with the page margins and room at the bottom for a floating button.
+/// A screen that scrolls: black, with the glow behind it, the page margins, and room at the bottom
+/// for the floating navigation.
 struct Page<Content: View>: View {
-    var bottomSpace: CGFloat = 110
+    var bottomSpace: CGFloat = Metrics.navClearance
+    /// How bright the lights are; secondary screens are quieter.
+    var glow: Double = 1
     @ViewBuilder var content: () -> Content
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) { content() }
                     .padding(.horizontal, Metrics.margin)
-                    .padding(.top, 4)
+                    .padding(.top, 8)
                     .padding(.bottom, bottomSpace)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 1)   // keeps scrolled content from showing through the status bar
-            .background(Ink.bg)
+            .background(PageBackground(glow: glow))
             .onAppear {
                 // Screenshots can ask to start at a section (see LaunchOptions).
                 guard let anchor = LaunchOptions.anchor else { return }
@@ -105,60 +130,58 @@ struct Page<Content: View>: View {
     }
 }
 
-/// "← November": an underlined link that steps through periods.
-struct StepLink: View {
-    var text: String
-    var faint = false
-    var action: () -> Void
+/// Black with the three lights at the top. Fixed behind a screen, so it runs under the status bar.
+struct PageBackground: View {
+    var glow: Double = 1
+    var card = false
     var body: some View {
-        Button(action: action) {
-            Text(text).font(.mono(11)).underline(!faint).foregroundColor(faint ? Ink.faint : Ink.ink)
-                .padding(.vertical, 8).contentShape(Rectangle())
+        ZStack(alignment: .top) {
+            (card ? Aura.card : Aura.bg)
+            AuraGlow(strength: glow)
         }
-        .buttonStyle(.plain)
+        .ignoresSafeArea()
     }
 }
 
-private func stepName(_ p: Period, from: Period) -> String {
-    (p.granularity != .year && p.year != from.year) ? p.headline + " " + String(p.year) : p.headline
-}
-
-/// The masthead on Home: the month as the headline with a small year, and links to step back and forward.
-struct PeriodMasthead: View {
-    @Binding var period: Period
+/// A screen's header: a quiet line over the title on the left, and whatever belongs on the right.
+struct ScreenHeader<Trailing: View>: View {
+    var kicker: String = ""
+    var title: String
+    @ViewBuilder var trailing: () -> Trailing
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 6) {
-                MastheadTitle(text: period.headline)
-                if period.granularity != .year {
-                    Text(String(period.year)).font(.monoMedium(11)).tracking(1.3).foregroundColor(Ink.ink).padding(.top, 14)
-                }
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                if !kicker.isEmpty { Text(kicker).font(.outfit(13)).foregroundColor(Aura.secondary).lineLimit(1) }
+                Text(title).font(.outfitMedium(23)).tracking(-0.2).foregroundColor(Aura.text).lineLimit(1).minimumScaleFactor(0.7)
             }
-            HStack(spacing: 18) {
-                StepLink(text: "← " + stepName(period.previous, from: period)) { period = period.previous }
-                StepLink(text: stepName(period.next, from: period) + " →", faint: period.next.start > Date()) { period = period.next }
-            }
+            Spacer(minLength: 8)
+            trailing()
         }
+        .frame(minHeight: 44)
+        .padding(.horizontal, 4)
     }
 }
 
-/// The one-line form used under another headline: "← November   DECEMBER 2026   January →".
+/// The period in a glass capsule, with a way to step through time: ( ‹  December 2026  › ).
 /// Tapping the middle chooses month, quarter or year.
 struct PeriodStepper: View {
     @Binding var period: Period
     var body: some View {
-        HStack {
-            StepLink(text: "← " + stepName(period.previous, from: period)) { period = period.previous }
+        HStack(spacing: 0) {
+            PillIcon(systemName: "chevron.left", label: "Previous period") { period = period.previous }
             Spacer(minLength: 4)
             Menu {
                 Button("Month") { period = period.with(.month) }
                 Button("Quarter") { period = period.with(.quarter) }
                 Button("Year") { period = period.with(.year) }
             } label: {
-                Text(period.label.uppercased()).font(.monoSemibold(11)).tracking(1.3).foregroundColor(Ink.ink).lineLimit(1)
+                Text(period.label).font(.outfitMedium(15)).foregroundColor(Aura.text).lineLimit(1)
+                    .frame(maxWidth: .infinity).frame(height: 44).contentShape(Rectangle())
             }
             Spacer(minLength: 4)
-            StepLink(text: stepName(period.next, from: period) + " →", faint: period.next.start > Date()) { period = period.next }
+            PillIcon(systemName: "chevron.right", label: "Next period", dim: period.next.start > Date()) { period = period.next }
         }
+        .padding(.horizontal, 2)
+        .glassCapsule()
     }
 }

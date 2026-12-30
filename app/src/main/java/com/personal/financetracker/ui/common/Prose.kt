@@ -6,32 +6,30 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
-import android.text.style.UnderlineSpan
 import androidx.core.content.res.ResourcesCompat
 import com.personal.financetracker.R
 
 /**
- * Builds the sentences the app writes about your money: plain words, figures underlined,
- * and the one thing worth noticing set in coloured italics.
+ * Builds the sentences the app writes about your money. The words are quiet; the figures are set
+ * brighter and a little heavier so the eye finds them, and the one thing worth noticing is coloured.
  */
 class Prose(private val ctx: Context) {
     private val sb = SpannableStringBuilder()
-    private val italic: Typeface? = ResourcesCompat.getFont(ctx, R.font.serif_italic)
+    private val medium: Typeface? = ResourcesCompat.getFont(ctx, R.font.outfit_medium)
 
     fun text(s: String) = apply { sb.append(s) }
 
-    /** A figure: underlined, so the eye can find the numbers in the sentence. */
-    fun figure(s: String) = apply {
+    private fun emphasised(s: String, color: Int) = apply {
         val start = sb.length; sb.append(s)
-        sb.setSpan(UnderlineSpan(), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        medium?.let { sb.setSpan(TypefaceSpanCompat(it), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+        sb.setSpan(ForegroundColorSpan(color), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
-    /** The point of the sentence: italic, red when it is bad news and green when it is good. */
-    fun flag(s: String, good: Boolean) = apply {
-        val start = sb.length; sb.append(s)
-        italic?.let { sb.setSpan(TypefaceSpanCompat(it), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
-        sb.setSpan(ForegroundColorSpan(ctx.color(if (good) R.color.income else R.color.expense)), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
+    /** A figure: bright, so the numbers stand out of the sentence. */
+    fun figure(s: String) = emphasised(s, ctx.color(R.color.text_primary))
+
+    /** The point of the sentence: coral when it is bad news and mint when it is good. */
+    fun flag(s: String, good: Boolean) = emphasised(s, ctx.color(if (good) R.color.income else R.color.expense_ink))
 
     fun build(): CharSequence = sb
 }
@@ -45,10 +43,12 @@ class TypefaceSpanCompat(private val tf: Typeface) : android.text.style.MetricAf
 /**
  * Sets a big figure with its decimals and currency at about half size: "+1.633" large, ",64 €" small.
  * Works on whatever the formatter produced, so it follows the locale's decimal separator.
+ * [scale] is the size of the small part; [dimColor] tints it when given.
  */
-fun heroAmount(formatted: String): CharSequence {
+fun heroAmount(formatted: String, scale: Float = 0.46f, dimColor: Int? = null): CharSequence {
     val cut = formatted.lastIndexOfAny(charArrayOf(',', '.')).takeIf { it > 0 && formatted.length - it <= 6 } ?: return formatted
     return SpannableStringBuilder(formatted).apply {
-        setSpan(RelativeSizeSpan(0.52f), cut, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(RelativeSizeSpan(scale), cut, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        dimColor?.let { setSpan(ForegroundColorSpan(it), cut, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
     }
 }

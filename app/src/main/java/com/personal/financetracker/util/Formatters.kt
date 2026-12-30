@@ -53,6 +53,9 @@ object Formatters {
     fun formatSigned(amount: Double): String =
         (if (amount >= 0) "+" else "−") + formatAmount(abs(amount))
 
+    /** "+€12,00" / "−€12,00", with the sign taken from the kind of entry rather than the number. */
+    fun formatEntry(amount: Double, income: Boolean): String = (if (income) "+" else "−") + formatAmount(abs(amount))
+
     /** "+12%" / "−8%" */
     fun formatPct(fraction: Double): String =
         (if (fraction >= 0) "+" else "−") + "${(abs(fraction) * 100).roundToInt()}%"

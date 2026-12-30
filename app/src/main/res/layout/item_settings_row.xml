@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/row_ripple">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="13dp">
-        <ImageView android:id="@+id/icon" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:contentDescription="@null"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:paddingHorizontal="@dimen/card_padding">
+        <ImageView android:id="@+id/icon" android:layout_width="42dp" android:layout_height="42dp" android:layout_marginEnd="12dp" android:background="@drawable/tile_bg" android:backgroundTint="@color/track" android:padding="11dp" app:tint="@color/text_primary" android:contentDescription="@null"/>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/tv_title" style="@style/Text.Name" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-            <TextView android:id="@+id/tv_sub" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="10.5sp"/>
+            <TextView android:id="@+id/tv_sub" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"/>
         </LinearLayout>
-        <TextView style="@style/Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/arrow" android:layout_marginStart="10dp"/>
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="10dp" android:src="@drawable/ic_chevron_right" app:tint="@color/text_muted" android:contentDescription="@null"/>
     </LinearLayout>
-    <com.personal.financetracker.ui.common.DottedLineView android:id="@+id/divider" style="@style/RowRule"/>
+    <View android:id="@+id/divider" style="@style/Divider" android:layout_marginHorizontal="@dimen/card_padding"/>
 </LinearLayout>

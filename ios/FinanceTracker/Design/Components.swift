@@ -1,101 +1,169 @@
 import SwiftUI
 
-// MARK: Rules. Structure is drawn with lines, not boxes.
+// MARK: Glass. Everything sits on it: a faint white fill with a hairline edge.
 
-struct Rule: View {
-    var body: some View { Rectangle().fill(Ink.ink).frame(height: 1) }
-}
+extension View {
+    /// Glass behind this view, with rounded corners.
+    func glass(radius: CGFloat = Metrics.radius) -> some View {
+        background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Aura.glass))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Aura.border, lineWidth: 1))
+    }
 
-/// Two hairlines: under a masthead, above a grand total.
-struct DoubleRule: View {
-    var body: some View { VStack(spacing: 2) { Rule(); Rule() } }
-}
+    /// Glass behind this view, as a capsule: header buttons, the period stepper, chips.
+    func glassCapsule(strong: Bool = false, edge: Color = Aura.border) -> some View {
+        background(Capsule().fill(strong ? Aura.glassStrong : Aura.glass))
+            .overlay(Capsule().strokeBorder(edge, lineWidth: 1))
+    }
 
-private struct HLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path(); p.move(to: CGPoint(x: 0.6, y: rect.midY)); p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY)); return p
+    /// A glass card with the standard padding, as wide as it can be.
+    func card(padding: CGFloat = 16) -> some View {
+        self.padding(padding).frame(maxWidth: .infinity, alignment: .leading).glass()
+    }
+
+    /// A glass card that holds rows: the rows bring their own padding.
+    func listCard() -> some View {
+        self.padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading).glass()
     }
 }
 
-/// A dotted hairline: between rows, and as the leader between a label and its figure.
-struct DottedRule: View {
-    var color: Color = Ink.dotted
+/// The light behind a screen: three large, soft blobs of colour on black (teal top-left, blue right,
+/// coral lower middle). Positions are in a 390-wide design space and scale with the width.
+struct AuraGlow: View {
+    var strength: Double = 1
     var body: some View {
-        HLine().stroke(color, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [0.01, 3])).frame(height: 1.2)
+        GeometryReader { g in
+            let k = g.size.width / 390
+            ZStack {
+                blob(Aura.glowTeal, 300, 40, 190, 0.55, k)
+                blob(Aura.glowBlue, 280, 370, 290, 0.55, k)
+                blob(Aura.glowCoral, 220, 200, 440, 0.34, k)
+            }
+        }
+        .frame(height: 700)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+    private func blob(_ color: Color, _ diameter: CGFloat, _ x: CGFloat, _ y: CGFloat, _ opacity: Double, _ k: CGFloat) -> some View {
+        Circle().fill(color)
+            .frame(width: diameter * k, height: diameter * k)
+            .position(x: x * k, y: y * k)
+            .blur(radius: 70 * k)
+            .opacity(opacity * strength)
     }
 }
 
 // MARK: Type
 
-/// Small caps label above a figure or a block.
-struct Kick: View {
+/// Small caps label inside a hero or over a block.
+struct Overline: View {
     var text: String
-    var color: Color = Ink.muted
-    init(_ text: String, color: Color = Ink.muted) { self.text = text; self.color = color }
+    var color: Color = Aura.secondary
+    init(_ text: String, color: Color = Aura.secondary) { self.text = text; self.color = color }
     var body: some View {
-        Text(text.uppercased()).font(.monoMedium(10)).tracking(1.6).foregroundColor(color).lineLimit(1)
+        Text(text.uppercased()).font(.outfit(11)).tracking(1.5).foregroundColor(color).lineLimit(1)
     }
 }
 
-/// Label on the left, another on the right: "NET THIS PERIOD … DAY 22 OF 31".
-struct KickRow: View {
-    var left: String
-    var right: String = ""
-    var body: some View {
-        HStack { Kick(left); Spacer(minLength: 8); if !right.isEmpty { Kick(right) } }
-    }
-}
-
-/// The one big figure on a screen. Decimals and currency are set at about half size.
-struct HeroAmount: View {
+/// A figure with its decimals and currency set smaller and quieter: "+1.633" large, ",64 €" small.
+struct SplitAmount: View {
     var text: String
-    var size: CGFloat = 74
-    var color: Color = Ink.ink
+    var size: CGFloat
+    var light = false
+    /// Size of the small part, as a share of the large part.
+    var scale: CGFloat = 0.62
+    var color: Color = Aura.text
     var body: some View {
         let cut = text.lastIndex(where: { $0 == "," }) ?? text.endIndex
-        let whole = Text(String(text[..<cut])).font(.serif(size))
-        let rest = Text(String(text[cut...])).font(.serif(size * 0.52))
-        Prose.join([whole, rest])
-            .tracking(-size * 0.03)
-            .foregroundColor(color)
+        let big: Font = light ? .outfitLight(size) : .outfit(size)
+        let small: Font = light ? .outfitLight(size * scale) : .outfit(size * scale)
+        let whole = Text(String(text[..<cut])).font(big).foregroundColor(color)
+        let rest = Text(String(text[cut...])).font(small).foregroundColor(Aura.secondary)
+        (whole + rest)
+            .tracking(-size * 0.02)
             .lineLimit(1)
             .minimumScaleFactor(0.45)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// A ledger line: label, dotted leader, figure.
-struct LedgerRow: View {
+/// The one big figure on a screen, in Outfit Light.
+struct HeroAmount: View {
+    var text: String
+    var size: CGFloat = 50
+    var body: some View {
+        SplitAmount(text: text, size: size, light: true, scale: 0.46).frame(maxWidth: .infinity)
+    }
+}
+
+/// A small rounded tag: "48% of income spent", "+11% vs Nov". A tint makes it mint or coral.
+struct Pill: View {
+    var text: String
+    var tint: Color? = nil
+    var ink: Color? = nil
+    init(_ text: String, tint: Color? = nil, ink: Color? = nil) { self.text = text; self.tint = tint; self.ink = ink }
+    var body: some View {
+        Text(text).font(.outfit(12)).foregroundColor(ink ?? tint ?? Aura.text).lineLimit(1)
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(Capsule().fill(tint.map { $0.opacity(0.18) } ?? Aura.glassStrong))
+    }
+}
+
+extension Pill {
+    /// A verdict: mint when good, coral when bad, plain glass when neither.
+    static func verdict(_ text: String, good: Bool?) -> Pill {
+        guard let g = good else { return Pill(text) }
+        return g ? Pill(text, tint: Aura.income) : Pill(text, tint: Aura.expense, ink: Aura.expenseInk)
+    }
+}
+
+/// A line in a card: label on the left, figure on the right, an optional colour dot before the label.
+struct StatLine: View {
     var label: String
     var value: String
     var strong = false
-    var color: Color = Ink.ink
+    var color: Color = Aura.text
     var large = false
+    var dot: Color? = nil
     var body: some View {
-        let font: Font = strong ? .monoSemibold(large ? 15 : 13) : .mono(large ? 15 : 13)
-        HStack(alignment: .lastTextBaseline, spacing: 8) {
-            Text(label).font(font).foregroundColor(Ink.ink).lineLimit(1).layoutPriority(1)
-            DottedRule().frame(minWidth: 12).offset(y: -3)
-            Text(value).font(font).foregroundColor(color).lineLimit(1).layoutPriority(2)
+        let size: CGFloat = large ? 17 : 14.5
+        let font: Font = strong ? .outfitMedium(size) : .outfit(size)
+        HStack(spacing: 9) {
+            if let d = dot { Circle().fill(d).frame(width: 8, height: 8) }
+            Text(label).font(font).foregroundColor(strong ? Aura.text : Aura.secondary).lineLimit(1)
+            Spacer(minLength: 10)
+            Text(value).font(font).monospacedDigit().foregroundColor(color).lineLimit(1).layoutPriority(1)
         }
-        .padding(.vertical, 7)
+        .padding(.vertical, 8)
     }
 }
 
-/// Section heading: italic serif on the left, a link or note on the right, a rule below.
+/// A small glass card: a label over a figure. Three sit in a row under a hero.
+struct StatCard: View {
+    var label: String
+    var value: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(.outfit(11)).foregroundColor(Aura.secondary).lineLimit(1)
+            Text(value).font(.outfit(17)).monospacedDigit().foregroundColor(Aura.text).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass()
+    }
+}
+
+/// A heading above a card: title on the left, a link or note on the right.
 struct SectionHead<Trailing: View>: View {
     var title: String
     @ViewBuilder var trailing: () -> Trailing
     var body: some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .lastTextBaseline) {
-                Text(title).font(.serifItalic(30)).foregroundColor(Ink.ink).lineLimit(1).minimumScaleFactor(0.7)
-                Spacer(minLength: 8)
-                trailing()
-            }
-            Rule()
+        HStack(alignment: .center) {
+            Text(title).font(.outfitMedium(17)).foregroundColor(Aura.text).lineLimit(1)
+            Spacer(minLength: 8)
+            trailing()
         }
-        .padding(.top, Metrics.section)
+        .frame(minHeight: 30)
+        .padding(.leading, 6).padding(.trailing, 6)
+        .padding(.top, Metrics.section).padding(.bottom, 10)
         .id(title)
     }
 }
@@ -104,39 +172,24 @@ extension SectionHead where Trailing == EmptyView {
     init(_ title: String) { self.init(title: title, trailing: { EmptyView() }) }
 }
 
-extension SectionHead where Trailing == Kick {
-    init(_ title: String, note: String) { self.init(title: title, trailing: { Kick(note) }) }
+extension SectionHead where Trailing == Text {
+    init(_ title: String, note: String) {
+        self.init(title: title, trailing: { Text(note).font(.outfit(13)).foregroundColor(Aura.muted) })
+    }
 }
 
-/// "REPORTS →": a caps link beside a heading or in a masthead.
+/// "Planned", "See all": the link beside a heading.
 struct LinkLabel: View {
     var text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text.uppercased()).font(.monoMedium(10)).tracking(1.2).foregroundColor(Ink.ink)
+        Text(text).font(.outfit(13)).foregroundColor(Aura.secondary)
             .padding(.vertical, 6).contentShape(Rectangle())
     }
 }
 
-/// The app name over a screen, with whatever belongs at the right of the masthead.
-struct MastheadBar<Trailing: View>: View {
-    @ViewBuilder var trailing: () -> Trailing
-    var body: some View {
-        HStack { Kick("Finance Tracker", color: Ink.ink); Spacer(); trailing() }.frame(minHeight: 40)
-    }
-}
-
-/// The big italic title: the month on Home, the screen's name elsewhere.
-struct MastheadTitle: View {
-    var text: String
-    var size: CGFloat = 66
-    var body: some View {
-        Text(text).font(.serifItalic(size)).tracking(-size * 0.02).foregroundColor(Ink.ink)
-            .lineLimit(1).minimumScaleFactor(0.5)
-    }
-}
-
-/// Sentences the app writes about your money. Figures are underlined; the point is in coloured italics.
+/// Sentences the app writes about your money. The words are quiet; the figures are brighter and a little
+/// heavier so the eye finds them, and the one thing worth noticing is coloured.
 enum Prose {
     /// Runs the parts together into one piece of text.
     static func join(_ parts: [Text]) -> Text {
@@ -144,169 +197,231 @@ enum Prose {
         for p in parts { out = out + p }
         return out
     }
-    static func plain(_ s: String, size: CGFloat = 22) -> Text { Text(s).font(.serif(size)).foregroundColor(Ink.ink) }
-    static func figure(_ s: String, size: CGFloat = 22) -> Text { Text(s).font(.serif(size)).underline().foregroundColor(Ink.ink) }
-    static func flag(_ s: String, good: Bool, size: CGFloat = 22) -> Text {
-        Text(s).font(.serifItalic(size)).foregroundColor(good ? Ink.income : Ink.expense)
+    static func plain(_ s: String, size: CGFloat = 15) -> Text { Text(s).font(.outfit(size)).foregroundColor(Aura.secondary) }
+    static func figure(_ s: String, size: CGFloat = 15) -> Text { Text(s).font(.outfitMedium(size)).foregroundColor(Aura.text) }
+    static func flag(_ s: String, good: Bool, size: CGFloat = 15) -> Text {
+        Text(s).font(.outfitMedium(size)).foregroundColor(good ? Aura.income : Aura.expenseInk)
     }
 }
 
 // MARK: Controls
 
-/// Section tabs on a rule; the chosen one is an ink block.
-struct InkTabs: View {
+/// Tabs in a glass capsule; a brighter capsule marks the chosen one.
+struct SegTabs: View {
     var labels: [String]
     @Binding var selection: Int
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(labels.indices, id: \.self) { i in
-                    Button { selection = i } label: {
-                        Text(labels[i].uppercased()).font(.monoMedium(10)).tracking(1.4)
-                            .foregroundColor(i == selection ? Ink.onInk : Ink.muted)
-                            .frame(maxWidth: .infinity).frame(height: 40)
-                            .background(i == selection ? Ink.ink : Color.clear)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+        HStack(spacing: 0) {
+            ForEach(labels.indices, id: \.self) { i in
+                Button { withAnimation(.easeOut(duration: 0.2)) { selection = i } } label: {
+                    Text(labels[i]).font(.outfitMedium(13.5)).lineLimit(1)
+                        .foregroundColor(i == selection ? Aura.text : Aura.secondary)
+                        .frame(maxWidth: .infinity).frame(height: 36)
+                        .background(Capsule().fill(i == selection ? Aura.glassStrong : Color.clear))
+                        .overlay(Capsule().strokeBorder(i == selection ? Aura.border : Color.clear, lineWidth: 1))
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
-            Rule()
         }
+        .padding(4)
+        .glassCapsule()
     }
 }
 
-/// A box to tick: ink outline, filled with ink when chosen.
+/// A glass capsule to choose from a set; the chosen one is brighter with a white edge.
 struct Chip: View {
     var text: String
     var selected: Bool
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(text).font(.mono(12)).foregroundColor(selected ? Ink.onInk : Ink.ink)
-                .padding(.horizontal, 10).frame(height: 34)
-                .background(selected ? Ink.ink : Color.clear)
-                .overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: 1))
+            Text(text).font(.outfit(13)).foregroundColor(selected ? Aura.text : Aura.secondary)
+                .padding(.horizontal, 13).frame(height: 36)
+                .glassCapsule(strong: selected, edge: selected ? Aura.text : Aura.border)
         }
         .buttonStyle(.plain)
     }
 }
 
-/// The ink rectangle that commits a form.
+/// The gradient capsule that commits a form.
 struct PrimaryButton: View {
     var title: String
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title.uppercased()).font(.monoMedium(12)).tracking(1.7).foregroundColor(Ink.onInk)
-                .frame(maxWidth: .infinity).frame(height: 56).background(Ink.ink)
+            Text(title).font(.outfitMedium(16)).foregroundColor(.white)
+                .frame(maxWidth: .infinity).frame(height: 56)
+                .background(Capsule().fill(Aura.gradient))
         }
         .buttonStyle(.plain)
     }
 }
 
-/// "+ ENTRY": the ink pill that floats over a list.
-struct FabPill: View {
+/// A glass capsule button for the second thing on a screen.
+struct GhostButton: View {
     var title: String
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: "plus").font(.system(size: 13, weight: .semibold))
-                Text(title.uppercased()).font(.monoMedium(11)).tracking(1.5)
-            }
-            .foregroundColor(Ink.onInk).padding(.horizontal, 20).frame(height: 52)
-            .background(Capsule().fill(Ink.ink))
+            Text(title).font(.outfitMedium(15)).foregroundColor(Aura.text)
+                .frame(maxWidth: .infinity).frame(height: 52)
+                .glassCapsule()
         }
         .buttonStyle(.plain)
-        .padding(20)
     }
 }
 
-/// The rubber stamp on Cash flow.
-struct Stamp: View {
-    var text: String
-    var color: Color
+/// A round glass button with one icon: back, close.
+struct CircleButton: View {
+    var systemName: String
+    var label: String
+    var tint: Color = Aura.text
+    var action: () -> Void
     var body: some View {
-        Text(text.uppercased()).font(.monoSemibold(11)).tracking(1.8).foregroundColor(color)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .overlay(Rectangle().strokeBorder(color, lineWidth: 2))
-            .rotationEffect(.degrees(-2))
-    }
-}
-
-/// The day in a box, like a date stamp.
-struct DateBox: View {
-    var date: Date
-    var body: some View {
-        VStack(spacing: 1) {
-            Text(Fmt.day(date)).font(.serif(26)).foregroundColor(Ink.ink)
-            Text(Fmt.month(date).uppercased()).font(.monoMedium(8.5)).tracking(1.2).foregroundColor(Ink.ink)
+        Button(action: action) {
+            Image(systemName: systemName).font(.system(size: 16, weight: .medium)).foregroundColor(tint)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Aura.glass))
+                .overlay(Circle().strokeBorder(Aura.border, lineWidth: 1))
         }
-        .frame(width: 46, height: 50)
-        .overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: 1))
+        .buttonStyle(.plain).accessibilityLabel(label)
+    }
+}
+
+/// An icon button that sits inside a header capsule.
+struct PillIcon: View {
+    var systemName: String
+    var label: String
+    var dim = false
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemName).font(.system(size: 15, weight: .medium)).foregroundColor(Aura.text)
+                .opacity(dim ? 0.3 : 1)
+                .frame(width: 38, height: 40).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityLabel(label)
+    }
+}
+
+/// A glass field to type in.
+struct GlassField: View {
+    var placeholder: String
+    @Binding var text: String
+    var size: CGFloat = 15
+    var body: some View {
+        TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Aura.muted))
+            .font(.outfit(size)).foregroundColor(Aura.text)
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .glass(radius: 16)
+    }
+}
+
+/// The amount as a large light figure with the currency after it.
+struct AmountField: View {
+    @Binding var text: String
+    var size: CGFloat = 56
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 6) {
+            TextField("", text: $text, prompt: Text("0,00").foregroundColor(Aura.faint))
+                .font(.outfitLight(size)).foregroundColor(Aura.text).keyboardType(.decimalPad)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: true, vertical: false)
+            Text(Fmt.currency).font(.outfitLight(size * 0.5)).foregroundColor(Aura.secondary)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
 // MARK: Rows
 
-/// A thing with a name, a line of detail and a figure, over a dotted rule.
+/// The circle behind an emoji, tinted with the category's colour.
+struct EmojiTile: View {
+    var emoji: String
+    /// "#RRGGBB", or nil for plain glass.
+    var color: String? = nil
+    var size: CGFloat = 42
+    var body: some View {
+        Text(emoji).font(.system(size: size * 0.43))
+            .frame(width: size, height: size)
+            .background(Circle().fill(color.map { Color(hexString: $0).opacity(0.25) } ?? Aura.track))
+    }
+}
+
+/// The day in a circle.
+struct DateCircle: View {
+    var date: Date
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(Fmt.day(date)).font(.outfitMedium(16)).foregroundColor(Aura.text)
+            Text(Fmt.month(date).uppercased()).font(.outfit(9.5)).tracking(0.8).foregroundColor(Aura.secondary)
+        }
+        .frame(width: 46, height: 46)
+        .background(Circle().fill(Aura.track))
+    }
+}
+
+/// The hairline between two rows in a card.
+struct RowDivider: View {
+    var body: some View { Rectangle().fill(Aura.divider).frame(height: 1).padding(.horizontal, 16) }
+}
+
+/// A thing with a name, a line of detail and a figure, in a card. `divider` draws the line to the next row.
 struct NameRow<Leading: View>: View {
     var title: String
     var detail: String
     var value: String
-    var valueColor: Color = Ink.ink
-    var detailColor: Color = Ink.muted
+    var valueColor: Color = Aura.text
+    var detailColor: Color = Aura.muted
     var struck = false
+    var divider = true
     @ViewBuilder var leading: () -> Leading
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
                 leading()
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.serif(20)).strikethrough(struck).foregroundColor(Ink.ink).lineLimit(1)
-                    if !detail.isEmpty { Text(detail).font(.mono(10.5)).foregroundColor(detailColor).lineLimit(1) }
+                    Text(title).font(.outfitMedium(15)).strikethrough(struck).foregroundColor(Aura.text).lineLimit(1)
+                    if !detail.isEmpty { Text(detail).font(.outfit(12.5)).foregroundColor(detailColor).lineLimit(1) }
                 }
                 Spacer(minLength: 10)
-                Text(value).font(.monoMedium(13)).foregroundColor(valueColor).lineLimit(1)
+                Text(value).font(.outfit(16)).monospacedDigit().foregroundColor(valueColor).lineLimit(1).layoutPriority(1)
             }
-            .padding(.vertical, 10)
-            DottedRule()
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            if divider { RowDivider() }
         }
         .contentShape(Rectangle())
     }
 }
 
-extension NameRow where Leading == EmptyView {
-    init(title: String, detail: String, value: String, valueColor: Color = Ink.ink, detailColor: Color = Ink.muted) {
-        self.init(title: title, detail: detail, value: value, valueColor: valueColor, detailColor: detailColor, struck: false, leading: { EmptyView() })
-    }
-}
-
-/// An entry: date, what it was, how much. Used by every list of entries.
+/// An entry: its category's emoji in a tinted circle, what it was, how much. Used by every list of entries.
 struct EntryRow: View {
     var tx: Tx
     var showDate = true
+    var divider = true
     var body: some View {
-        NameRow(title: tx.title, detail: tx.categoryName,
-                value: (tx.type == .income ? "+" : "−") + Fmt.plain(tx.amount),
-                valueColor: tx.type == .income ? Ink.income : Ink.ink, detailColor: Ink.muted, struck: false) {
-            if showDate {
-                Text(Fmt.dateShort(tx.date).uppercased()).font(.mono(10.5)).tracking(0.4).foregroundColor(Ink.muted)
-                    .frame(width: 56, alignment: .leading)
-            }
+        let detail: String = showDate ? tx.categoryName + " · " + Fmt.dateShort(tx.date) : tx.categoryName
+        NameRow(title: tx.title, detail: detail,
+                value: Fmt.entry(tx.amount, income: tx.type == .income),
+                valueColor: tx.type == .income ? Aura.income : Aura.text, detailColor: Aura.muted, struck: false, divider: divider) {
+            EmojiTile(emoji: tx.categoryEmoji, color: tx.categoryColor)
         }
     }
 }
 
-/// A proportion under a row: a flat ink bar as long as its share of the largest.
+/// A proportion under a row: a round-ended bar on a faint track, in the category's colour.
 struct ShareBar: View {
     var fraction: Double
+    var color: Color = Aura.accent
     var body: some View {
         GeometryReader { g in
-            Rectangle().fill(Ink.ink).frame(width: max(2, g.size.width * CGFloat(min(max(fraction, 0), 1))))
+            ZStack(alignment: .leading) {
+                Capsule().fill(Aura.track)
+                Capsule().fill(color).frame(width: max(4, g.size.width * CGFloat(min(max(fraction, 0), 1))))
+            }
         }
-        .frame(height: 3)
+        .frame(height: 4)
     }
 }
 
@@ -314,7 +429,6 @@ struct ShareBar: View {
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
     var lineSpacing: CGFloat = 8
-
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
@@ -325,7 +439,6 @@ struct FlowLayout: Layout {
         }
         return CGSize(width: width.isFinite ? width : widest, height: y + line)
     }
-
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
         for v in subviews {
@@ -334,13 +447,5 @@ struct FlowLayout: Layout {
             v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
             x += s.width + spacing; line = max(line, s.height)
         }
-    }
-}
-
-/// The dotted end mark under a statement.
-struct EndMark: View {
-    var body: some View {
-        Text("· · ·").font(.monoMedium(10)).tracking(3).foregroundColor(Ink.muted)
-            .frame(maxWidth: .infinity).padding(.top, 26)
     }
 }

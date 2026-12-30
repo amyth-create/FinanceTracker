@@ -95,7 +95,8 @@ class ScreenshotTest {
     }
     private fun scrollReports(a: MainActivity, y: Int) { scrollOf(a, R.id.tabs)?.scrollTo(0, y) }
 
-    private fun run(prefix: String) {
+    @Test @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun screens() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         // The database singleton outlives a test, so start each run from the same rows.
         val db = AppDatabase.getDatabase(ctx).openHelper.writableDatabase
@@ -112,56 +113,50 @@ class ScreenshotTest {
         ActivityScenario.launch<MainActivity>(intent).use { sc ->
             fun tab(id: Int) { sc.onActivity { it.findViewById<BottomNavigationView>(R.id.bottom_nav).selectedItemId = id }; settle() }
             settle(4000)
-            shoot(sc, "${prefix}_home")
+            shoot(sc, "home")
             for ((i, y) in listOf(1150, 2300).withIndex()) {
-                sc.onActivity { scrollOf(it, R.id.day_strip)?.scrollTo(0, y) }; settle(500); shoot(sc, "${prefix}_home_${i + 2}")
+                sc.onActivity { scrollOf(it, R.id.ll_chips)?.scrollTo(0, y) }; settle(500); shoot(sc, "home_${i + 2}")
             }
-            tab(R.id.transactions); shoot(sc, "${prefix}_activity")
+            tab(R.id.transactions); shoot(sc, "activity")
             sc.onActivity { it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_transactions).scrollBy(0, 900) }
-            settle(500); shoot(sc, "${prefix}_activity_2")
+            settle(500); shoot(sc, "activity_2")
             sc.onActivity {
                 it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_transactions).scrollToPosition(0)
                 it.findViewById<android.view.View>(R.id.btn_search).performClick()
                 it.findViewById<android.widget.EditText>(R.id.et_search).setText("shop")
             }
-            settle(1200); shoot(sc, "${prefix}_activity_search")
+            settle(1200); shoot(sc, "activity_search")
             sc.onActivity { it.findViewById<android.view.View>(R.id.btn_close_search).performClick() }
             settle(500)
-            tab(R.id.reports); shoot(sc, "${prefix}_reports")
+            tab(R.id.reports); shoot(sc, "reports")
             for ((i, y) in listOf(1250, 2500, 3750).withIndex()) {
-                sc.onActivity { scrollReports(it, y) }; settle(600); shoot(sc, "${prefix}_reports_${i + 2}")
+                sc.onActivity { scrollReports(it, y) }; settle(600); shoot(sc, "reports_${i + 2}")
             }
             sc.onActivity { scrollReports(it, 0); it.findViewById<android.widget.LinearLayout>(R.id.ll_categories).getChildAt(0)?.performClick() }
-            settle(1200); shootDialog("${prefix}_sheet_category")
+            settle(1200); shootDialog("sheet_category")
             sc.onActivity { it.findViewById<SegmentedControl>(R.id.tabs).select(1, notify = true) }
-            settle(); shoot(sc, "${prefix}_income")
+            settle(); shoot(sc, "income")
             sc.onActivity { it.findViewById<SegmentedControl>(R.id.tabs).select(2, notify = true) }
-            settle(); shoot(sc, "${prefix}_cashflow")
-            sc.onActivity { scrollReports(it, 1250) }; settle(600); shoot(sc, "${prefix}_cashflow_2")
-            sc.onActivity { scrollReports(it, 2600) }; settle(600); shoot(sc, "${prefix}_cashflow_3")
-            tab(R.id.planned); shoot(sc, "${prefix}_planned")
+            settle(); shoot(sc, "cashflow")
+            sc.onActivity { scrollReports(it, 1250) }; settle(600); shoot(sc, "cashflow_2")
+            sc.onActivity { scrollReports(it, 2600) }; settle(600); shoot(sc, "cashflow_3")
+            tab(R.id.planned); shoot(sc, "planned")
             sc.onActivity { it.findViewById<android.view.View>(R.id.fab_add_planned).performClick() }
-            settle(1200); shootDialog("${prefix}_dialog_plan")
+            settle(1200); shootDialog("dialog_plan")
             tab(R.id.dashboard)
             sc.onActivity { it.findViewById<android.view.View>(R.id.btn_settings).performClick() }
-            settle(); shoot(sc, "${prefix}_settings")
+            settle(); shoot(sc, "settings")
             sc.onActivity { it.findViewById<android.view.View>(R.id.row_categories).performClick() }
-            settle(); shoot(sc, "${prefix}_categories")
+            settle(); shoot(sc, "categories")
             sc.onActivity {
                 it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_categories).getChildAt(1)
                     ?.findViewById<android.view.View>(R.id.btn_edit)?.performClick()
             }
-            settle(1200); shootDialog("${prefix}_dialog_category")
+            settle(1200); shootDialog("dialog_category")
             sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; settle(800)
             sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; settle(800)
             sc.onActivity { it.findViewById<android.view.View>(R.id.fab_add).performClick() }
-            settle(); shoot(sc, "${prefix}_add")
+            settle(); shoot(sc, "add")
         }
     }
-
-    @Test @Config(qualifiers = "w360dp-h780dp-xhdpi")
-    fun light() = run("light")
-
-    @Test @Config(qualifiers = "w360dp-h780dp-night-xhdpi")
-    fun dark() = run("dark")
 }

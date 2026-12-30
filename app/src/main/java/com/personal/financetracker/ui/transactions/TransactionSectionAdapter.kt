@@ -10,11 +10,12 @@ import com.personal.financetracker.data.Transaction
 import com.personal.financetracker.databinding.ItemDateHeaderBinding
 import com.personal.financetracker.databinding.ItemTransactionBinding
 import com.personal.financetracker.ui.common.color
+import com.personal.financetracker.ui.common.groupBackground
 import com.personal.financetracker.util.Formatters
 
 sealed class TxRow {
     data class Header(val day: Long, val date: Long, val net: Double) : TxRow()
-    data class Item(val tx: Transaction, val last: Boolean) : TxRow()
+    data class Item(val tx: Transaction, val first: Boolean, val last: Boolean) : TxRow()
 }
 
 class TransactionSectionAdapter(
@@ -29,7 +30,7 @@ class TransactionSectionAdapter(
     inner class HeaderVH(val b: ItemDateHeaderBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(h: TxRow.Header) {
             b.tvDate.text = Formatters.formatRelativeDay(h.date)
-            b.tvTotal.text = Formatters.formatSignedPlain(h.net)
+            b.tvTotal.text = Formatters.formatSigned(h.net)
             b.tvTotal.setTextColor(b.root.context.color(if (h.net >= 0) R.color.income else R.color.text_muted))
         }
     }
@@ -48,6 +49,8 @@ class TransactionSectionAdapter(
             is TxRow.Item -> {
                 val b = (holder as ItemVH).b
                 TransactionRow.bind(b, row.tx, showDate = false, showDivider = !row.last)
+                // A day's rows are slices of one glass card
+                b.root.groupBackground(row.first, row.last)
                 b.root.setOnClickListener { onClick(row.tx) }
             }
         }

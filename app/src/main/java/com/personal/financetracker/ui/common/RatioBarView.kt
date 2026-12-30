@@ -8,7 +8,7 @@ import android.util.AttributeSet
 import android.view.View
 import com.personal.financetracker.R
 
-/** A flat ink bar filled to [fraction] (0..1) of its width: the proportion under a row. No track unless one is set. */
+/** A round-ended bar on a faint track, filled to [fraction] (0..1) of its width: the proportion under a row. */
 class RatioBarView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
@@ -16,14 +16,13 @@ class RatioBarView @JvmOverloads constructor(
     /** Sets the fill immediately (no animation). */
     var fraction: Float = 0f
         set(v) { field = v.coerceIn(0f, 1f); animator?.cancel(); invalidate() }
-    var barColor: Int = context.color(R.color.ink)
+    var barColor: Int = context.color(R.color.accent)
         set(v) { field = v; invalidate() }
-    /** Transparent by default: the row's dotted rule is the track. */
-    var trackColor: Int = 0
+    var trackColor: Int = context.color(R.color.track)
         set(v) { field = v; invalidate() }
 
     private var animator: ValueAnimator? = null
-    private val paint = Paint()
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /** Animates the fill from its current value to [target]. */
     fun animateTo(target: Float, delay: Long = 0, duration: Long = Anim.SLOW) {
@@ -45,8 +44,8 @@ class RatioBarView @JvmOverloads constructor(
         set(v) { val a = animator; animator = null; fraction = v; animator = a }
 
     override fun onDraw(canvas: Canvas) {
-        val h = height.toFloat(); val w = width.toFloat()
-        if (trackColor != 0) { paint.color = trackColor; canvas.drawRect(0f, 0f, w, h, paint) }
-        if (fraction > 0f) { paint.color = barColor; canvas.drawRect(0f, 0f, maxOf(w * fraction, dp(2f)), h, paint) }
+        val h = height.toFloat(); val w = width.toFloat(); val r = h / 2
+        if (trackColor != 0) { paint.color = trackColor; canvas.drawRoundRect(0f, 0f, w, h, r, r, paint) }
+        if (fraction > 0f) { paint.color = barColor; canvas.drawRoundRect(0f, 0f, maxOf(w * fraction, h), h, r, r, paint) }
     }
 }

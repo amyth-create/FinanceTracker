@@ -1,55 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- New entry: a slip to fill in. Amount first, because that is what you came to write down. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/bg">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="8dp">
-        <ImageButton android:id="@+id/btn_back" style="@style/IconButton" android:layout_marginStart="-10dp" android:src="@drawable/ic_back" android:contentDescription="@string/back"/>
-        <TextView style="@style/Text.Overline" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/app_name" android:textColor="@color/text_primary" android:layout_marginStart="4dp"/>
-        <ImageButton android:id="@+id/btn_delete" style="@style/IconButton" android:layout_marginEnd="-10dp" android:src="@drawable/ic_delete"
-            app:tint="@color/expense" android:contentDescription="@string/delete" android:visibility="invisible"/>
-    </LinearLayout>
-
-    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="@dimen/screen_padding" android:paddingBottom="24dp">
-
-            <TextView android:id="@+id/tv_title" style="@style/Text.Masthead" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="54sp" android:text="@string/add_transaction"/>
-            <View style="@style/Rule.Double" android:layout_marginTop="8dp"/>
-            <com.personal.financetracker.ui.common.SegmentedControl android:id="@+id/seg_type" android:layout_width="match_parent" android:layout_height="wrap_content" app:segments="Expense|Income"/>
-
-            <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/amount" android:layout_marginTop="18dp"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom" android:baselineAligned="false">
-                <EditText android:id="@+id/et_amount" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:inputType="numberDecimal" android:hint="@string/amount_hint" android:textColorHint="@color/text_faint"
-                    android:textColor="@color/text_primary" android:textSize="68sp" android:fontFamily="@font/serif"
-                    android:includeFontPadding="false" android:background="@null" android:paddingVertical="0dp"
-                    android:letterSpacing="-0.03" android:maxLines="1"/>
-                <TextView android:id="@+id/tv_currency" style="@style/Text.Hero" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textColor="@color/text_muted" android:textSize="36sp" android:layout_marginStart="8dp" android:layout_marginBottom="10dp"/>
-            </LinearLayout>
-            <View style="@style/Rule"/>
-
-            <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/category" android:layout_marginTop="22dp"/>
-            <com.google.android.material.chip.ChipGroup android:id="@+id/chip_group_category" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" app:singleSelection="true" app:chipSpacingHorizontal="6dp" app:chipSpacingVertical="2dp"/>
-
-            <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/date" android:layout_marginTop="20dp"/>
-            <com.google.android.material.chip.ChipGroup android:id="@+id/chip_group_date" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" app:singleSelection="true" app:selectionRequired="true" app:chipSpacingHorizontal="6dp">
-                <com.google.android.material.chip.Chip android:id="@+id/chip_today" style="@style/FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/today"/>
-                <com.google.android.material.chip.Chip android:id="@+id/chip_yesterday" style="@style/FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/yesterday"/>
-                <com.google.android.material.chip.Chip android:id="@+id/chip_pick" style="@style/FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pick_date"/>
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/note_optional" android:layout_marginTop="20dp"/>
-            <EditText android:id="@+id/et_note" style="@style/Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/note_hint" android:imeOptions="actionDone"
-                android:fontFamily="@font/serif" android:textSize="20sp"/>
+<!-- New entry. Amount first, because that is what you came to write down. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+    <com.personal.financetracker.ui.common.AuraGlowView android:layout_width="match_parent" android:layout_height="700dp" app:strength="0.7"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="10dp">
+            <ImageButton android:id="@+id/btn_back" style="@style/IconButton.Glass" android:src="@drawable/ic_back" android:contentDescription="@string/back"/>
+            <TextView android:id="@+id/tv_title" style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/add_transaction"/>
+            <ImageButton android:id="@+id/btn_delete" style="@style/IconButton.Glass" android:src="@drawable/ic_delete" app:tint="@color/danger" android:contentDescription="@string/delete" android:visibility="invisible"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.button.MaterialButton android:id="@+id/btn_save" style="@style/PrimaryButton"
-        android:layout_width="match_parent" android:layout_height="56dp"
-        android:layout_marginHorizontal="@dimen/screen_padding" android:layout_marginBottom="16dp" android:layout_marginTop="4dp"
-        android:text="@string/save_expense"/>
-</LinearLayout>
+        <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="@dimen/screen_padding" android:paddingBottom="24dp">
+                <com.personal.financetracker.ui.common.SegmentedControl android:id="@+id/seg_type" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" app:segments="Expense|Income"/>
+
+                <TextView style="@style/Text.Overline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="28dp" android:text="@string/amount"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_gravity="center_horizontal" android:baselineAligned="true">
+                    <EditText android:id="@+id/et_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="90dp"
+                        android:inputType="numberDecimal" android:hint="@string/amount_hint" android:textColorHint="@color/text_faint"
+                        android:textColor="@color/text_primary" android:textSize="60sp" android:fontFamily="@font/outfit_light"
+                        android:includeFontPadding="false" android:background="@null" android:paddingVertical="0dp" android:gravity="center"
+                        android:letterSpacing="-0.03" android:maxLines="1"/>
+                    <TextView android:id="@+id/tv_currency" style="@style/Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/outfit_light" android:textColor="@color/text_secondary" android:textSize="28sp" android:layout_marginStart="6dp"/>
+                </LinearLayout>
+
+                <TextView style="@style/Text.CardLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="26dp" android:layout_marginStart="6dp" android:text="@string/category"/>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/chip_group_category" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:singleSelection="true" app:chipSpacingHorizontal="6dp" app:chipSpacingVertical="0dp"/>
+
+                <TextView style="@style/Text.CardLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginStart="6dp" android:text="@string/date"/>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/chip_group_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:singleSelection="true" app:selectionRequired="true" app:chipSpacingHorizontal="6dp">
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_today" style="@style/FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/today"/>
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_yesterday" style="@style/FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/yesterday"/>
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_pick" style="@style/FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pick_date"/>
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView style="@style/Text.CardLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginStart="6dp" android:text="@string/note_optional"/>
+                <EditText android:id="@+id/et_note" style="@style/Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:hint="@string/note_hint" android:imeOptions="actionDone"/>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_save" style="@style/PrimaryButton" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginHorizontal="@dimen/screen_padding" android:layout_marginBottom="16dp" android:layout_marginTop="4dp" android:text="@string/save_expense"/>
+    </LinearLayout>
+</FrameLayout>

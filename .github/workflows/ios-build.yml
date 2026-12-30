@@ -58,39 +58,93 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           xcrun simctl install "$UDID" "$APP"
           OUT=ios/screenshots; rm -rf "$OUT"; mkdir -p "$OUT" raw
+          # What a screenshot shows, judged by its brightness: the app's screens are dark with light type,
+          # a launch screen is all black, and the phone's home screen is bright.
+          cat > look.py <<'PY'
+          import struct, subprocess, sys
+          if len(sys.argv) > 2:
+              bmp = sys.argv[2]   # for trying this out without sips
+          else:
+              bmp = "look.bmp"   # sips -z takes height, then width
+              subprocess.run(["sips", "-s", "format", "bmp", "-z", "24", "12", sys.argv[1], "--out", bmp], check=True, capture_output=True)
+          b = open(bmp, "rb").read()
+          offset, = struct.unpack_from("<I", b, 10)
+          width, height = struct.unpack_from("<ii", b, 18)
+          bpp, = struct.unpack_from("<H", b, 28)
+          step = bpp // 8
+          stride = (width * step + 3) // 4 * 4
+          rows = abs(height)
+          def brightness(top, bottom):
+              total = n = 0
+              for y in range(top, bottom):
+                  line = rows - 1 - y if height > 0 else y   # a BMP is stored bottom row first
+                  for x in range(width):
+                      at = offset + line * stride + x * step
+                      total += 0.0722 * b[at] + 0.7152 * b[at + 1] + 0.2126 * b[at + 2]; n += 1
+              return total / max(n, 1)
+          if brightness(0, rows) < 4: print("blank")
+          elif brightness(rows // 12, rows // 3) > 88: print("elsewhere")   # under the status bar, the top third
+          else: print("app")
+          PY
           shot() {  # name, then launch arguments
             local name=$1; shift
+            local tries=0 look=blank
             xcrun simctl launch "$UDID" "$BUNDLE_ID" -uiSeed YES "$@" > /dev/null
-            sleep 4
-            xcrun simctl io "$UDID" screenshot "raw/$name.png" > /dev/null 2>&1
+            # The runner is slow and now and then a launch does not come to the front: look at the picture,
+            # and wait or launch again until it shows the app.
+            while :; do
+              sleep 4
+              xcrun simctl io "$UDID" screenshot "raw/$name.png" > /dev/null 2>&1
+              look=$(python3 look.py "raw/$name.png" || echo app)
+              tries=$((tries + 1))
+              if [ "$look" = app ] || [ "$tries" -ge 6 ]; then break; fi
+              if [ "$look" = elsewhere ]; then xcrun simctl launch "$UDID" "$BUNDLE_ID" -uiSeed YES "$@" > /dev/null || true; fi
+            done
+            if [ "$look" != app ]; then echo "::warning::$name: after $((tries * 4)) s the screenshot still did not show the app ($look)"; fi
+            if [ "$tries" -gt 1 ]; then echo "$name: took $tries looks"; fi
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
             sips -s format jpeg -s formatOptions 72 -Z 1300 "raw/$name.png" --out "$OUT/$name.jpg" > /dev/null
           }
-          set_look() { xcrun simctl ui "$UDID" appearance "$1"; sleep 1; }
-          set_look light
-          shot light_home             -uiScreen home
-          shot light_home_2           -uiScreen home -uiAnchor "Where it went"
-          shot light_home_3           -uiScreen home -uiAnchor "Coming up"
-          shot light_activity         -uiScreen activity
-          shot light_reports          -uiScreen reports
-          shot light_reports_trend    -uiScreen reports -uiAnchor "Trend"
-          shot light_reports_table    -uiScreen reports -uiAnchor "By category"
-          shot light_reports_pace     -uiScreen reports -uiAnchor "Pace"
-          shot light_reports_notes    -uiScreen reports -uiAnchor "Top notes"
-          shot light_income           -uiScreen reports -uiTab 1
-          shot light_cashflow         -uiScreen reports -uiTab 2
-          shot light_cashflow_2       -uiScreen reports -uiTab 2 -uiAnchor "Income statement"
-          shot light_cashflow_flow    -uiScreen reports -uiTab 2 -uiAnchor "Where it went"
-          shot light_cashflow_bars    -uiScreen reports -uiTab 2 -uiAnchor "In and out"
-          shot light_planned          -uiScreen planned
-          shot light_entry            -uiScreen entry
-          shot light_settings         -uiScreen settings
-          set_look dark
-          shot dark_home              -uiScreen home
-          shot dark_reports           -uiScreen reports
-          shot dark_cashflow          -uiScreen reports -uiTab 2
-          shot dark_planned           -uiScreen planned
+          shot home                   -uiScreen home
+          shot home_2                 -uiScreen home -uiAnchor "Upcoming"
+          shot home_3                 -uiScreen home -uiAnchor "Recent"
+          shot activity               -uiScreen activity
+          shot reports                -uiScreen reports
+          shot reports_trend          -uiScreen reports -uiAnchor "Trend"
+          shot reports_table          -uiScreen reports -uiAnchor "By category"
+          shot reports_pace           -uiScreen reports -uiAnchor "Pace"
+          shot reports_notes          -uiScreen reports -uiAnchor "Top notes"
+          shot income                 -uiScreen reports -uiTab 1
+          shot cashflow               -uiScreen reports -uiTab 2
+          shot cashflow_2             -uiScreen reports -uiTab 2 -uiAnchor "Income statement"
+          shot cashflow_flow          -uiScreen reports -uiTab 2 -uiAnchor "Where it went"
+          shot cashflow_bars          -uiScreen reports -uiTab 2 -uiAnchor "In and out"
+          shot planned                -uiScreen planned
+          shot entry                  -uiScreen entry
+          shot settings               -uiScreen settings
           ls -la "$OUT"
+          # If the app crashed on any launch, print why.
+          for f in ~/Library/Logs/DiagnosticReports/FinanceTracker*; do
+            [ -e "$f" ] || continue
+            echo "::group::crash report $(basename "$f")"
+            python3 - "$f" <<'PY'
+          import json, sys
+          raw = open(sys.argv[1], errors="replace").read()
+          body = raw.partition("\n")[2]
+          try:
+              d = json.loads(body)
+          except Exception:
+              print(raw[:6000]); sys.exit(0)
+          for k in ("exception", "termination", "asi", "lastExceptionBacktrace"):
+              if k in d: print(k, json.dumps(d[k])[:1500])
+          images = d.get("usedImages", [])
+          for t in d.get("threads", []):
+              if t.get("triggered"):
+                  for fr in t.get("frames", [])[:45]:
+                      print(" ", images[fr["imageIndex"]].get("name"), fr.get("symbol"), fr.get("symbolLocation"))
+          PY
+            echo "::endgroup::"
+          done
       - name: Save the screenshots to the branch
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
         run: |

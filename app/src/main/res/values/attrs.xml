@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="SegmentedControl">
         <attr name="segments" format="string"/>
     </declare-styleable>
-    <declare-styleable name="PeriodPickerView">
-        <attr name="compact" format="boolean"/>
+    <declare-styleable name="AuraGlowView">
+        <!-- 0..1: how bright the lights are. Secondary screens are quieter. -->
+        <attr name="strength" format="float"/>
     </declare-styleable>
 </resources>

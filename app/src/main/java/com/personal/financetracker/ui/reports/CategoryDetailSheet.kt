@@ -47,6 +47,7 @@ class CategoryDetailSheet : BottomSheetDialogFragment() {
         val isExpense = type == TYPE_EXPENSE
 
         b.tvEmoji.text = d.emoji
+        b.tvEmoji.tintTile(d.color)
         b.tvName.text = d.name
         b.tvPeriod.text = d.period.label
         b.tvTotal.text = Formatters.formatAmount(d.total)
@@ -61,10 +62,10 @@ class CategoryDetailSheet : BottomSheetDialogFragment() {
             d.compareTotal > 0 -> "—"
             d.total > 0 -> getString(R.string.category_new)
             else -> "—"
-        }, colorRes = if (d.compareTotal > 0 && diff != 0.0) (if (good) R.color.income else R.color.expense) else null)
+        }, colorRes = if (d.compareTotal > 0 && diff != 0.0) (if (good) R.color.income else R.color.expense_ink) else null)
 
         b.chartHistory.valueFormatter = { Formatters.formatChart(it.toDouble()) }
-        b.chartHistory.bars = d.history.mapIndexed { i, (period, v) -> InkBarChartView.Bar(period.shortLabel, v.toFloat(), solid = i == d.history.lastIndex) }
+        b.chartHistory.bars = d.history.mapIndexed { i, (period, v) -> BarChartView.Bar(period.shortLabel, v.toFloat(), solid = i == d.history.lastIndex) }
 
         b.tvTxTitle.text = resources.getQuantityString(R.plurals.transaction_count, d.count, d.count)
         val adapter = TransactionAdapter(showDate = true) { tx ->

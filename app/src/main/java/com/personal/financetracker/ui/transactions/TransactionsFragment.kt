@@ -51,7 +51,6 @@ class TransactionsFragment : Fragment() {
         binding.rvTransactions.adapter = adapter
         ItemTouchHelper(SwipeToDelete()).attachToRecyclerView(binding.rvTransactions)
 
-        binding.fabAdd.setOnClickListener { findNavController().navigate(R.id.action_global_add) }
         binding.btnMore.setOnClickListener { showMenu() }
         binding.btnSearch.setOnClickListener { toggleSearch(true) }
         binding.btnCloseSearch.setOnClickListener { toggleSearch(false) }
@@ -109,7 +108,7 @@ class TransactionsFragment : Fragment() {
     private fun deleteWithUndo(tx: Transaction) {
         viewModel.delete(tx)
         Snackbar.make(binding.root, R.string.transaction_deleted, Snackbar.LENGTH_LONG)
-            .setAnchorView(binding.fabAdd)
+            .setAnchorView(requireActivity().findViewById<View>(R.id.nav_container))
             .setAction(R.string.undo) { viewModel.restore(tx) }
             .show()
     }

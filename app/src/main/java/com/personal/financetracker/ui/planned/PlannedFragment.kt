@@ -1,5 +1,6 @@
 package com.personal.financetracker.ui.planned
 
+import com.personal.financetracker.ui.common.tintPill
 import android.Manifest
 import android.app.DatePickerDialog
 import android.content.pm.PackageManager
@@ -71,11 +72,11 @@ class PlannedFragment : Fragment() {
             val rows = ArrayList<PlannedRow>()
             if (upcoming.isNotEmpty()) {
                 rows.add(PlannedRow.Header(getString(R.string.planned_upcoming), upcoming.size))
-                upcoming.forEachIndexed { i, p -> rows.add(PlannedRow.Item(p, i == upcoming.lastIndex)) }
+                upcoming.forEachIndexed { i, p -> rows.add(PlannedRow.Item(p, i == 0, i == upcoming.lastIndex)) }
             }
             if (done.isNotEmpty()) {
                 rows.add(PlannedRow.Header(getString(R.string.planned_done), done.size))
-                done.forEachIndexed { i, p -> rows.add(PlannedRow.Item(p, i == done.lastIndex)) }
+                done.forEachIndexed { i, p -> rows.add(PlannedRow.Item(p, i == 0, i == done.lastIndex)) }
             }
             val firstLoad = adapter.itemCount == 0 && rows.isNotEmpty()
             adapter.submitList(rows)
@@ -84,6 +85,7 @@ class PlannedFragment : Fragment() {
             val inc = upcoming.filter { it.type == "income" }.sumOf { it.amount }
             binding.tvPlannedTotal.text = heroAmount(Formatters.formatAmount(out))
             binding.tvPlannedIncome.text = getString(R.string.expected_in, Formatters.formatPlain(inc))
+            binding.tvPlannedIncome.tintPill(R.color.income)
             binding.tvPlannedIncome.visible(inc > 0)
             binding.tvPlannedCount.text = getString(R.string.planned_status_format, upcoming.size, done.size)
             binding.emptyState.visible(list.isEmpty())
@@ -99,7 +101,7 @@ class PlannedFragment : Fragment() {
     private fun deleteWithUndo(p: PlannedPayment) {
         viewModel.delete(p)
         Snackbar.make(binding.root, R.string.planned_deleted, Snackbar.LENGTH_LONG)
-            .setAnchorView(binding.fabAddPlanned)
+            .setAnchorView(requireActivity().findViewById<View>(R.id.nav_container))
             .setAction(R.string.undo) { viewModel.add(p) }
             .show()
     }

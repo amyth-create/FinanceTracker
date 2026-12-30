@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// Home: the month as a statement. One figure, the ledger behind it, a bar per day, and what the app noticed.
+/// Home: the month as a ring. The middle says what is left; each segment is a category's share of income,
+/// so the empty part of the ring is the money not spent. Under it: money in and out, where the month is
+/// heading, and what is coming up.
 struct HomeView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var nav: Nav
     @State private var period = Period.currentMonth
-    @State private var pickedDay: Int?
+    @State private var picked: Int?
 
     var body: some View {
         let txs = store.txs
@@ -14,166 +16,235 @@ struct HomeView: View {
         let cats = Analytics.categories(txs, period, .expense, compare: period.previous)
         let daily = Analytics.perDay(txs, period, .expense)
         let recurring = Analytics.recurring(txs, limit: 5)
-        let upcoming = store.planned.filter { !$0.isDone && Fmt.daysUntil($0.date) <= 30 }.sorted { $0.date < $1.date }.prefix(5)
-
+        let upcoming = Array(store.planned.filter { !$0.isDone && Fmt.daysUntil($0.date) <= 30 }.sorted { $0.date < $1.date }.prefix(5))
         Page {
-            MastheadBar {
-                Button { nav.showSettings = true } label: {
-                    Image(systemName: "gearshape").font(.system(size: 18)).foregroundColor(Ink.ink).frame(width: 40, height: 40)
-                }
-                .buttonStyle(.plain).accessibilityLabel("Settings")
-            }
-            PeriodMasthead(period: $period)
-            DoubleRule().padding(.top, 10)
-
-            figure(s)
-            strip(daily)
-
+            header
+            ring(s, cats)
+            chips(cats)
+            inAndOut(s)
+            if s.expense > 0 { forecast(s, prev, daily) }
+            balance
             if txs.isEmpty {
                 empty
             } else {
-                prose(s, prev).lineSpacing(2).padding(.top, 22).fixedSize(horizontal: false, vertical: true)
-                if !cats.isEmpty { categories(cats) }
-                comingUp(Array(upcoming))
+                upcomingList(upcoming)
                 if !recurring.isEmpty { recurringList(recurring) }
-                latest(Array(store.sorted.prefix(5)))
+                recent(Array(store.sorted.prefix(5)))
             }
-            EndMark()
         }
-        .overlay(alignment: .bottomTrailing) { FabPill(title: "Entry") { nav.entry = EntryTarget(tx: nil) } }
-        .onChange(of: period) { _ in pickedDay = nil }
+        .onChange(of: period) { _ in picked = nil }
     }
 
-    // MARK: The figure and its ledger
+    // MARK: Header
 
-    @ViewBuilder private func figure(_ s: PeriodSummary) -> some View {
-        let dayLine: String = period.isCurrent() ? "Day \(period.daysElapsed()) of \(period.dayCount)" : "\(period.dayCount) days"
-        KickRow(left: "Net this period", right: dayLine).padding(.top, 14)
-        HeroAmount(text: Fmt.signed(s.net)).padding(.top, 2)
-        Rule().padding(.top, 6)
-        LedgerRow(label: "Income", value: Fmt.plain(s.income), color: Ink.income)
-        LedgerRow(label: "Spent", value: Fmt.plain(s.expense))
-        Rule()
-        LedgerRow(label: "Net", value: Fmt.signedPlain(s.net), strong: true)
-        LedgerRow(label: "Total balance", value: Fmt.plain(store.balance))
-    }
-
-    // MARK: One bar per day
-
-    @ViewBuilder private func strip(_ daily: [Double]) -> some View {
-        let short = period.shortLabel
-        let range: String = "1 – \(period.dayCount) \(short)"
-        KickRow(left: "Spent per day", right: range).padding(.top, 20)
-        DayStrip(amounts: daily, elapsed: period.daysElapsed(), today: period.isCurrent() ? period.daysElapsed() - 1 : nil, selected: $pickedDay)
-            .padding(.top, 8)
-        HStack {
-            Text(stripCaption(daily, short)).font(.mono(10.5)).foregroundColor(Ink.muted)
-            Spacer()
-            Text(stripAmount(daily)).font(.mono(10.5)).foregroundColor(Ink.muted)
+    private var header: some View {
+        ScreenHeader(kicker: Fmt.greeting(), title: period.label) {
+            HStack(spacing: 0) {
+                PillIcon(systemName: "chevron.left", label: "Previous month") { period = period.previous }
+                PillIcon(systemName: "chevron.right", label: "Next month", dim: period.next.start > Date()) { period = period.next }
+                PillIcon(systemName: "gearshape", label: "Settings") { nav.showSettings = true }
+            }
+            .padding(.horizontal, 2)
+            .glassCapsule()
         }
-        .padding(.top, 4)
     }
 
-    private func stripCaption(_ daily: [Double], _ short: String) -> String {
-        guard let i = pickedDay, i < daily.count else { return "Tap a day" }
-        let what = i >= period.daysElapsed() ? "not yet" : (daily[i] > 0 ? "spent" : "nothing spent")
-        return "\(i + 1) \(short) · \(what)"
-    }
+    // MARK: The ring
 
-    private func stripAmount(_ daily: [Double]) -> String {
-        guard let i = pickedDay, i < daily.count else { return period.isCurrent() ? "▲ today" : "" }
-        return daily[i] > 0 ? Fmt.amount(daily[i]) : "—"
-    }
-
-    // MARK: What the app noticed, as a sentence
-
-    private func prose(_ s: PeriodSummary, _ prev: PeriodSummary) -> Text {
-        let month = period.headline
-        if s.txCount == 0 { return Prose.plain("Nothing recorded in " + month + " yet.") }
-        if s.expense <= 0 {
-            return Prose.join([Prose.plain("Nothing spent in \(month) so far, and "), Prose.figure(Fmt.amount(s.income)), Prose.plain(" in.")])
+    @ViewBuilder private func ring(_ s: PeriodSummary, _ cats: [CategoryStat]) -> some View {
+        // Every category as a share of income. Without income it is a share of spending.
+        let whole: Double = max(s.income, s.expense)
+        let segments: [RingSegment] = cats.map { RingSegment(value: $0.amount, color: Color(hexString: $0.color)) }
+        let chosen: CategoryStat? = picked.flatMap { $0 < cats.count ? cats[$0] : nil }
+        ZStack {
+            RingChart(segments: segments, total: whole, selected: $picked)
+            Button { picked = nil } label: { center(s, chosen) }.buttonStyle(.plain)
         }
-        var parts: [Text] = []
-        if period.isCurrent() {
-            parts.append(Prose.plain("You are spending about "))
-            parts.append(Prose.figure(Fmt.amount(s.avgExpensePerDay)))
-            parts.append(Prose.plain(" a day. At this pace \(month) closes at "))
-            parts.append(Prose.figure(Fmt.amount(s.projectedExpense)))
-        } else {
-            parts.append(Prose.plain("You spent about "))
-            parts.append(Prose.figure(Fmt.amount(s.avgExpensePerDay)))
-            parts.append(Prose.plain(" a day in \(month), "))
-            parts.append(Prose.figure(Fmt.amount(s.expense)))
-            parts.append(Prose.plain(" in all"))
-        }
-        if let pct = Analytics.pctChange(s.expense, prev.expense), pct != 0 {
-            let direction = pct > 0 ? "above" : "below"
-            parts.append(Prose.plain(", "))
-            parts.append(Prose.flag("\(Fmt.pctPlain(abs(pct))) \(direction)", good: pct < 0))
-            parts.append(Prose.plain(" \(period.previous.headline)"))
-        }
-        parts.append(Prose.plain("."))
-        return Prose.join(parts)
+        .frame(width: 288, height: 288)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 12)
+        .accessibilityElement(children: .contain)
     }
 
-    // MARK: Sections
-
-    @ViewBuilder private func categories(_ cats: [CategoryStat]) -> some View {
-        let shown = Array(cats.prefix(5)), rest = Array(cats.dropFirst(5))
-        let top = shown.first?.amount ?? 0
-        SectionHead(title: "Where it went") { Button { nav.tab = 2 } label: { LinkLabel("Reports →") }.buttonStyle(.plain) }
-        ForEach(shown) { c in
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .lastTextBaseline) {
-                    Text(c.name).font(.serif(20)).foregroundColor(Ink.ink).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Text(Fmt.pctPlain(c.share)).font(.mono(11)).foregroundColor(Ink.muted)
-                    Text(Fmt.plain(c.amount)).font(.monoMedium(13)).foregroundColor(Ink.ink).frame(width: 86, alignment: .trailing)
+    /// The middle of the ring: what is left, or the category whose segment is selected.
+    @ViewBuilder private func center(_ s: PeriodSummary, _ c: CategoryStat?) -> some View {
+        VStack(spacing: 4) {
+            if let c = c {
+                Text(c.emoji).font(.system(size: 26))
+                Overline(c.name)
+                HeroAmount(text: Fmt.amount(c.amount))
+                Pill(Fmt.pctPlain(c.share) + " of spending")
+            } else {
+                Overline(centerLabel(s))
+                HeroAmount(text: Fmt.signed(s.net))
+                if s.txCount > 0 {
+                    Pill(s.income > 0 ? Fmt.pctPlain(s.expense / s.income) + " of income spent" : "No income yet")
                 }
-                ShareBar(fraction: top > 0 ? c.amount / top : 0).padding(.top, 7)
-                DottedRule().padding(.top, 9)
             }
-            .padding(.top, 10)
         }
-        if !rest.isEmpty {
-            let more: String = "+ \(rest.count) more · \(Fmt.plain(rest.reduce(0) { $0 + $1.amount }))"
-            Text(more).font(.mono(11)).foregroundColor(Ink.muted).padding(.vertical, 10)
-        }
+        .frame(width: 196, height: 196)
+        .contentShape(Circle())
     }
 
-    @ViewBuilder private func comingUp(_ items: [Planned]) -> some View {
-        SectionHead(title: "Coming up") { Button { nav.tab = 3 } label: { LinkLabel("Planned →") }.buttonStyle(.plain) }
-        if items.isEmpty {
-            Text("Nothing planned in the next 30 days").font(.mono(11)).foregroundColor(Ink.muted).padding(.vertical, 12)
-        }
-        ForEach(items) { p in
-            let overdue = Fmt.daysUntil(p.date) < 0
-            NameRow(title: p.title, detail: Fmt.due(p.date), value: (p.type == .income ? "+" : "−") + Fmt.plain(p.amount),
-                    valueColor: p.type == .income ? Ink.income : Ink.ink, detailColor: overdue ? Ink.expense : Ink.muted, struck: false) {
-                DateBox(date: p.date).padding(.trailing, 14)
+    private func centerLabel(_ s: PeriodSummary) -> String {
+        if !period.isCurrent() { return "Net in " + period.headline }
+        return s.net >= 0 ? "Left this month" : "Over this month"
+    }
+
+    /// One chip per category, in a row that scrolls out past the margins.
+    private func chips(_ cats: [CategoryStat]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(Array(cats.enumerated()), id: \.element.id) { i, c in
+                    Button { picked = (picked == i) ? nil : i } label: {
+                        HStack(spacing: 7) {
+                            Circle().fill(Color(hexString: c.color)).frame(width: 8, height: 8)
+                            Text(shortName(c.name)).font(.outfit(13)).foregroundColor(Aura.text)
+                            Text(Fmt.pctPlain(c.share)).font(.outfitMedium(13)).foregroundColor(Aura.secondary)
+                        }
+                        .padding(.horizontal, 12).frame(height: 34)
+                        .glassCapsule(strong: picked == i)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
+            .padding(.horizontal, Metrics.margin + 4)
+        }
+        .padding(.horizontal, -Metrics.margin)
+        .padding(.top, 8)
+    }
+
+    /// "Housing & Rent" -> "Housing"
+    private func shortName(_ name: String) -> String {
+        guard let r = name.range(of: " &") else { return name }
+        return String(name[..<r.lowerBound])
+    }
+
+    // MARK: Cards
+
+    private func inAndOut(_ s: PeriodSummary) -> some View {
+        HStack(spacing: 10) {
+            statCard("Income", "arrow.down.left", Aura.income, Aura.income, s.income)
+            statCard("Spent", "arrow.up.right", Aura.expense, Aura.expenseInk, s.expense)
+        }
+        .padding(.top, 14)
+    }
+
+    private func statCard(_ label: String, _ icon: String, _ tint: Color, _ ink: Color, _ value: Double) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.system(size: 11, weight: .semibold)).foregroundColor(ink)
+                    .frame(width: 26, height: 26).background(Circle().fill(tint.opacity(0.15)))
+                Text(label).font(.outfit(13)).foregroundColor(Aura.secondary)
+            }
+            SplitAmount(text: Fmt.amount(value), size: 24)
+        }
+        .card()
+    }
+
+    /// Where the month is heading: the running total so far, and a dotted line to where it ends at this pace.
+    @ViewBuilder private func forecast(_ s: PeriodSummary, _ prev: PeriodSummary, _ daily: [Double]) -> some View {
+        let current = period.isCurrent()
+        let elapsed = min(max(period.daysElapsed(), 1), period.dayCount)
+        let running: [Double] = runningTotal(Array(daily.prefix(elapsed)))
+        let headline: String = current ? "On pace for " + Fmt.amount(s.projectedExpense) : Fmt.amount(s.avgExpensePerDay) + " a day"
+        let short = period.shortLabel
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(current ? "Forecast" : "Spending").font(.outfit(13)).foregroundColor(Aura.secondary)
+                    Text(headline).font(.outfit(21)).tracking(-0.2).foregroundColor(Aura.text).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 8)
+                if let pct = Analytics.pctChange(s.expense, prev.expense), pct != 0 {
+                    Pill.verdict(Fmt.pct(pct) + " vs " + period.previous.shortLabel, good: pct < 0)
+                }
+            }
+            LineChart(main: running, projection: (current && elapsed < period.dayCount) ? s.projectedExpense : nil,
+                      slots: period.dayCount, stepped: true, bare: true, warm: true, height: 74)
+                .padding(.top, 6)
+            HStack {
+                Text("1 " + short).font(.outfit(11)).foregroundColor(Aura.muted)
+                Spacer()
+                if current { Text("today").font(.outfit(11)).foregroundColor(Aura.muted) }
+                Spacer()
+                Text(String(period.dayCount) + " " + short).font(.outfit(11)).foregroundColor(Aura.muted)
+            }
+        }
+        .padding(.bottom, -4)
+        .card()
+        .padding(.top, 10)
+    }
+
+    private func runningTotal(_ values: [Double]) -> [Double] {
+        var sum = 0.0
+        return values.map { (v: Double) -> Double in sum += v; return sum }
+    }
+
+    private var balance: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Total balance").font(.outfit(13)).foregroundColor(Aura.secondary)
+                Text("all accounts").font(.outfit(11)).foregroundColor(Aura.muted)
+            }
+            Spacer(minLength: 8)
+            SplitAmount(text: Fmt.amount(store.balance), size: 20)
+        }
+        .card(padding: 14)
+        .padding(.top, 10)
+    }
+
+    // MARK: Lists
+
+    @ViewBuilder private func upcomingList(_ items: [Planned]) -> some View {
+        SectionHead(title: "Upcoming") { Button { nav.tab = 3 } label: { LinkLabel("Planned") }.buttonStyle(.plain) }
+        if items.isEmpty {
+            Text("Nothing planned in the next 30 days").font(.outfit(14)).foregroundColor(Aura.muted).card()
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, p in
+                    let overdue = Fmt.daysUntil(p.date) < 0
+                    let detail: String = Fmt.dateShort(p.date) + " · " + Fmt.due(p.date).lowercased()
+                    NameRow(title: p.title, detail: detail, value: Fmt.entry(p.amount, income: p.type == .income),
+                            valueColor: p.type == .income ? Aura.income : Aura.text, detailColor: overdue ? Aura.expenseInk : Aura.muted,
+                            struck: false, divider: i < items.count - 1) {
+                        EmojiTile(emoji: p.categoryEmoji)
+                    }
+                }
+            }
+            .listCard()
         }
     }
 
     @ViewBuilder private func recurringList(_ items: [RecurringItem]) -> some View {
         SectionHead("Recurring", note: "about monthly")
-        ForEach(items) { r in
-            NameRow(title: r.name, detail: "next " + Fmt.dateShort(r.nextDue), value: "≈ " + Fmt.plain(r.amount))
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, r in
+                NameRow(title: r.name, detail: "next " + Fmt.dateShort(r.nextDue), value: "≈ " + Fmt.amount(r.amount),
+                        valueColor: Aura.text, detailColor: Aura.muted, struck: false, divider: i < items.count - 1) {
+                    EmojiTile(emoji: r.emoji, color: r.color)
+                }
+            }
         }
+        .listCard()
     }
 
-    @ViewBuilder private func latest(_ items: [Tx]) -> some View {
-        SectionHead(title: "Latest entries") { Button { nav.tab = 1 } label: { LinkLabel("All →") }.buttonStyle(.plain) }
-        ForEach(items) { tx in
-            Button { nav.entry = EntryTarget(tx: tx) } label: { EntryRow(tx: tx) }.buttonStyle(.plain)
+    @ViewBuilder private func recent(_ items: [Tx]) -> some View {
+        SectionHead(title: "Recent") { Button { nav.tab = 1 } label: { LinkLabel("See all") }.buttonStyle(.plain) }
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, tx in
+                Button { nav.entry = EntryTarget(tx: tx) } label: { EntryRow(tx: tx, divider: i < items.count - 1) }.buttonStyle(.plain)
+            }
         }
+        .listCard()
     }
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Prose.plain("Nothing recorded yet.")
-            Text("Tap Entry to write down the first one.").font(.mono(11)).foregroundColor(Ink.muted)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Nothing recorded yet.").font(.outfitMedium(17)).foregroundColor(Aura.text)
+            Text("Tap + to write down the first one.").font(.outfit(14)).foregroundColor(Aura.muted)
         }
-        .padding(.vertical, 36)
+        .card()
+        .padding(.top, 22)
     }
 }

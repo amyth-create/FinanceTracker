@@ -1,36 +1,45 @@
 #!/usr/bin/env python3
 """Apply a palette to the app.
 
-    python3 design/apply_palette.py paper       # write the Android colours
+    python3 design/apply_palette.py aura        # write the Android colours
     python3 design/apply_palette.py --list
     python3 design/apply_palette.py --check     # contrast-gate every palette, write nothing
 
-A palette is design/palettes/<name>.json: ~20 hand-picked colours per theme. Everything else
-(translucent tints, borders, gridlines) is derived here so the palettes stay small and consistent.
-Writes: app/src/main/res/values/colors.xml and values-night/colors.xml.
+A palette is design/palettes/<name>.json: about twenty hand-picked colours. Everything else
+(glass fills, borders, tints, gridlines) is derived here so the palettes stay small and consistent.
+Writes app/src/main/res/values/colors.xml. The app has one theme, so there is no values-night.
 Refuses to write a palette that fails the contrast gate (4.5:1 text, 3:1 UI).
 """
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RES = os.path.join(ROOT, "app", "src", "main", "res")
+OUT = os.path.join(ROOT, "app", "src", "main", "res", "values", "colors.xml")
 
-# (foreground, background, minimum ratio)
+# (foreground, background, minimum ratio). "glass" is a card: white at GLASS over bg.
 GATE = [
-    ("text_primary", "bg", 4.5), ("text_secondary", "bg", 4.5), ("text_secondary", "bg_elevated", 4.5),
-    ("text_muted", "bg", 4.5), ("text_muted", "bg_card", 4.5), ("text_muted", "bg_elevated", 4.5),
-    ("income", "bg", 4.5), ("income", "bg_card", 4.5), ("expense", "bg", 4.5), ("expense", "bg_card", 4.5),
-    ("on_accent", "accent", 4.5), ("accent_ink", "bg", 4.5), ("accent_ink", "bg_card", 4.5),
-    ("accent_ink", "accent_dim", 4.5), ("on_ink", "ink", 4.5), ("warning", "bg_card", 4.5), ("info", "bg_card", 4.5),
+    ("text_primary", "bg", 4.5), ("text_secondary", "bg", 4.5), ("text_muted", "bg", 4.5),
+    ("text_primary", "glass", 4.5), ("text_secondary", "glass", 4.5), ("text_muted", "glass", 4.5),
+    ("text_primary", "bg_card", 4.5), ("text_secondary", "bg_card", 4.5), ("text_muted", "bg_card", 4.5),
+    ("text_muted", "bg_elevated", 4.5), ("text_faint", "bg", 3.0),
+    ("income", "bg", 4.5), ("income", "glass", 4.5), ("income", "bg_card", 4.5),
+    ("expense_ink", "bg", 4.5), ("expense_ink", "glass", 4.5), ("expense_ink", "bg_card", 4.5),
+    ("expense", "bg", 3.0), ("danger", "bg", 4.5), ("danger", "bg_card", 4.5),
+    ("accent", "bg", 4.5), ("accent", "bg_card", 4.5), ("on_accent", "accent", 4.5),
+    ("text_primary", "accent_end", 4.5), ("warning", "bg_card", 4.5), ("info", "bg_card", 4.5),
 ]
+GLASS, GLASS_STRONG, BORDER, DIVIDER = .06, .14, .12, .07
+
+
+def rgb(h):
+    h = h.lstrip("#")
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
 
 
 def lum(h):
-    h = h.lstrip("#")
-    r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
+    r, g, b = [f(c / 255) for c in rgb(h)]
+    return .2126 * r + .7152 * g + .0722 * b
 
 
 def ratio(a, b):
@@ -38,65 +47,67 @@ def ratio(a, b):
     return (la + .05) / (lb + .05)
 
 
+def over(fg, a, bg):
+    """fg at alpha a composited on bg, as #RRGGBB."""
+    return "#%02X%02X%02X" % tuple(round(f * a + b * (1 - a)) for f, b in zip(rgb(fg), rgb(bg)))
+
+
 def alpha(hex6, a):
     """#RRGGBB + alpha 0..1 -> Android #AARRGGBB."""
     return "#%02X%s" % (round(a * 255), hex6.lstrip("#").upper())
 
 
-def derive(t, dark):
-    """Full token set for one theme, in the order written to colors.xml."""
-    line = "#FFFFFF" if dark else t["ink"]
-    tint = .15 if dark else .12
+def derive(t):
+    """The full token set, in the order written to colors.xml."""
+    w = "#FFFFFF"
     return [
-        ("Surfaces", [("bg", t["bg"]), ("bg_card", t["bg_card"]), ("bg_elevated", t["bg_elevated"]), ("bg_hover", t["bg_hover"])]),
-        ("Accent. accent is a fill only; accent_ink is the accent as text / line / icon on a surface",
-         [("accent", t["accent"]), ("on_accent", t["on_accent"]), ("accent_ink", t["accent_ink"]),
-          ("accent_dark", t["accent_dark"]), ("accent_dim", t["accent_dim"])]),
-        ("Ink: the neutral selected fill (segmented control, current bar in a chart)",
-         [("ink", t["ink"]), ("on_ink", t["on_ink"])]),
-        ("Semantic", [("income", t["income"]), ("income_dim", alpha(t["income"], tint)),
-                      ("expense", t["expense"]), ("expense_dim", alpha(t["expense"], tint)),
-                      ("warning", t["warning"]), ("warning_dim", alpha(t["warning"], tint)), ("info", t["info"])]),
+        ("Surfaces. bg is the page; bg_card is an opaque surface for dialogs, sheets and menus",
+         [("bg", t["bg"]), ("bg_card", t["bg_card"]), ("bg_elevated", t["bg_elevated"])]),
+        ("Glass: white over whatever is behind. glass is a card, glass_strong a selected or pressed thing",
+         [("glass", alpha(w, GLASS)), ("glass_strong", alpha(w, GLASS_STRONG)), ("glass_border", alpha(w, BORDER)),
+          ("divider", alpha(w, DIVIDER)), ("grid", alpha(w, DIVIDER)), ("bg_hover", alpha(w, BORDER)),
+          ("nav_bg", over(w, .04, t["bg_card"]))]),
+        ("Accent. accent is text, icons and controls; the gradient is for the two things you press most",
+         [("accent", t["accent"]), ("on_accent", t["on_accent"]), ("accent_start", t["accent_start"]), ("accent_end", t["accent_end"])]),
+        ("Glow: the three blurred lights behind a screen",
+         [("glow_teal", t["glow_teal"]), ("glow_blue", t["glow_blue"]), ("glow_coral", t["glow_coral"])]),
+        ("Semantic. expense is a fill or a line; expense_ink is the same colour as text",
+         [("income", t["income"]), ("income_dim", alpha(t["income"], .15)),
+          ("expense", t["expense"]), ("expense_ink", t["expense_ink"]), ("expense_dim", alpha(t["expense"], .15)),
+          ("danger", t["danger"]), ("warning", t["warning"]), ("info", t["info"])]),
         ("Text", [("text_primary", t["text_primary"]), ("text_secondary", t["text_secondary"]),
                   ("text_muted", t["text_muted"]), ("text_faint", t["text_faint"])]),
-        ("Lines (translucent ink). Solid rules use ink itself; border is a quiet hairline, border_light the dotted row rule",
-         [("border", alpha(line, .16 if dark else .18)), ("border_light", alpha(line, .34 if dark else .36)),
-          ("grid", alpha(line, .12 if dark else .14))]),
+        ("Chart series: the other months, and the track under a ring or a bar",
+         [("series_rest", alpha(w, .16)), ("series_prev", alpha(w, .45)), ("track", alpha(w, .08))]),
         ("Fixed", [("white", "#FFFFFF"), ("black", "#000000"), ("transparent", "#00000000")]),
-        ("Chart series", [("series_prev", t["series_prev"]), ("series_rest", t["series_rest"])]),
     ]
 
 
 def gate(p):
     """Returns (report lines, number of failures)."""
+    t = dict(p["colors"])
+    t["glass"] = over("#FFFFFF", GLASS, t["bg"])
     out, bad = [], 0
-    for mode in ("light", "dark"):
-        t = p[mode]
-        for fg, bg, minimum in GATE:
-            r = ratio(t[fg], t[bg])
-            ok = r >= minimum
-            bad += not ok
-            if not ok:
-                out.append("  %-5s %-14s on %-11s %5.2f%s" % (mode, fg, bg, r, "" if ok else "  FAIL (< %s)" % minimum))
+    for fg, bg, minimum in GATE:
+        r = ratio(t[fg], t[bg])
+        if r < minimum:
+            bad += 1
+            out.append("  %-14s on %-11s %5.2f  FAIL (< %s)" % (fg, bg, r, minimum))
     return out, bad
 
 
-def colors_xml(p, key, mode):
-    dark = mode == "dark"
+def colors_xml(p, key):
     rows = ['<?xml version="1.0" encoding="utf-8"?>',
-            "<!-- GENERATED by design/apply_palette.py from design/palettes/%s.json (%s, %s)." % (key, p["name"], mode),
+            "<!-- GENERATED by design/apply_palette.py from design/palettes/%s.json (%s)." % (key, p["name"]),
             "     Do not edit by hand: change the palette file and re-run the script. Usage rules: /DESIGN.md. -->",
             "<resources>"]
-    for title, items in derive(p[mode], dark):
+    for title, items in derive(p["colors"]):
         rows.append("    <!-- %s -->" % title)
         rows += ['    <color name="%s">%s</color>' % (n, v.upper()) for n, v in items]
         rows.append("")
-    if not dark:
-        l = p["launcher"]
-        rows.append("    <!-- Launcher icon. Light file only, so the icon does not change with the system theme. -->")
-        rows += ['    <color name="launcher_%s">%s</color>' % (k, l[k].upper()) for k in ("bg", "bar", "accent")]
-    else:
-        rows.pop()
+    l = p["launcher"]
+    rows.append("    <!-- Launcher icon -->")
+    rows += ['    <color name="launcher_%s">%s</color>' % (k, l[k].upper()) for k in ("bg", "bar", "accent")]
     rows.append("</resources>")
     return "\n".join(rows) + "\n"
 
@@ -119,21 +130,20 @@ def main():
             lines, bad = gate(load(k))
             total += bad
             print("%s: %s" % (k, "ok" if not bad else "%d failure(s)" % bad))
-            print("\n".join(lines))
+            if lines:
+                print("\n".join(lines))
         return 1 if total else 0
     if arg not in keys:
         print("unknown palette %r; have: %s" % (arg, ", ".join(keys)))
         return 2
     p = load(arg)
     lines, bad = gate(p)
-    print("\n".join(lines))
     if bad:
+        print("\n".join(lines))
         print("%s fails the contrast gate; nothing written." % arg)
         return 1
-    for path, text in ((os.path.join(RES, "values", "colors.xml"), colors_xml(p, arg, "light")),
-                       (os.path.join(RES, "values-night", "colors.xml"), colors_xml(p, arg, "dark"))):
-        open(path, "w").write(text)
-        print("wrote", os.path.relpath(path, ROOT))
+    open(OUT, "w").write(colors_xml(p, arg))
+    print("wrote", os.path.relpath(OUT, ROOT))
     print("applied %s (%s)" % (arg, p["name"]))
     return 0
 

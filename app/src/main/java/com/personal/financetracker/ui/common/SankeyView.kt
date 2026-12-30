@@ -43,26 +43,26 @@ class SankeyView @JvmOverloads constructor(
         }
     }
 
-    private val ink = context.color(R.color.ink)
     private val kept = context.color(R.color.income)
     private val nodePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ribbonPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val primary = context.color(R.color.text_primary)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.color(R.color.text_primary)
-        textSize = dp(11f)
-        typeface = ResourcesCompat.getFont(context, R.font.mono_medium)
+        color = primary
+        textSize = dp(12.5f)
+        typeface = ResourcesCompat.getFont(context, R.font.outfit_medium)
         fontFeatureSettings = "tnum"
     }
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.color(R.color.text_muted)
-        textSize = dp(10f)
-        typeface = ResourcesCompat.getFont(context, R.font.mono)
+        textSize = dp(11f)
+        typeface = ResourcesCompat.getFont(context, R.font.outfit)
         fontFeatureSettings = "tnum"
     }
     private val path = Path()
     private val rect = RectF()
 
-    private val nodeWidth get() = dp(5f)
+    private val nodeWidth get() = dp(6f)
     private val gap get() = dp(10f)
     private val rowMin get() = dp(30f)
     private val labelWidth get() = dp(104f)
@@ -107,7 +107,7 @@ class SankeyView @JvmOverloads constructor(
                 val l = leftRects[i]; val r = rightRects[j]
                 val y0 = l.top + leftOffsets[i]; val y1 = r.top + rightOffsets[j]
                 leftOffsets[i] += tL; rightOffsets[j] += tR
-                drawRibbon(canvas, l.right, y0, tL, r.left, y1, tR, tgt.label == SAVED)
+                drawRibbon(canvas, l.right, y0, tL, r.left, y1, tR, nodeColor(tgt))
             }
         }
 
@@ -147,7 +147,10 @@ class SankeyView @JvmOverloads constructor(
         }
     }
 
-    private fun drawRibbon(c: Canvas, x0: Float, y0: Float, t0: Float, x1: Float, y1: Float, t1: Float, saved: Boolean) {
+    /** A node takes its category's colour; what was kept is mint. */
+    private fun nodeColor(n: SankeyNode): Int = if (n.label == SAVED) kept else parseColor(n.color, kept)
+
+    private fun drawRibbon(c: Canvas, x0: Float, y0: Float, t0: Float, x1: Float, y1: Float, t1: Float, color: Int) {
         val mid = (x0 + x1) / 2
         path.reset()
         path.moveTo(x0, y0)
@@ -155,16 +158,15 @@ class SankeyView @JvmOverloads constructor(
         path.lineTo(x1, y1 + t1)
         path.cubicTo(mid, y1 + t1, mid, y0 + t0, x0, y0 + t0)
         path.close()
-        // Ink ribbons, as if shaded with the side of a pencil; what was kept is the one green band.
-        ribbonPaint.color = if (saved) kept.withAlpha(56) else ink.withAlpha(34)
+        // Each ribbon is a soft band of the colour of the thing it pays for.
+        ribbonPaint.color = color.withAlpha(64)
         c.drawPath(path, ribbonPaint)
     }
 
     private fun drawNode(c: Canvas, r: RectF, cy: Float, n: SankeyNode, leftAligned: Boolean) {
-        val saved = n.label == SAVED
-        nodePaint.color = if (saved) kept else ink
-        c.drawRect(r, nodePaint)
-        textPaint.color = if (saved) kept else ink
+        nodePaint.color = nodeColor(n)
+        c.drawRoundRect(r, dp(3f), dp(3f), nodePaint)
+        textPaint.color = if (n.label == SAVED) kept else primary
         val label = n.label
         val amount = Formatters.formatCompact(n.amount)
         val maxW = labelWidth - dp(8f)
@@ -172,11 +174,11 @@ class SankeyView @JvmOverloads constructor(
         if (leftAligned) {
             textPaint.textAlign = Paint.Align.RIGHT; subPaint.textAlign = Paint.Align.RIGHT
             c.drawText(txt, r.left - dp(6f), cy - dp(1f), textPaint)
-            c.drawText(amount, r.left - dp(6f), cy + dp(12f), subPaint)
+            c.drawText(amount, r.left - dp(6f), cy + dp(13f), subPaint)
         } else {
             textPaint.textAlign = Paint.Align.LEFT; subPaint.textAlign = Paint.Align.LEFT
             c.drawText(txt, r.right + dp(6f), cy - dp(1f), textPaint)
-            c.drawText(amount, r.right + dp(6f), cy + dp(12f), subPaint)
+            c.drawText(amount, r.right + dp(6f), cy + dp(13f), subPaint)
         }
     }
 

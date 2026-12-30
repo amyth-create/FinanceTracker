@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A category under the ring: its colour, a short name and its share. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="wrap_content" android:layout_height="34dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="12dp" android:layout_marginEnd="8dp" android:background="@drawable/chip_bg">
+    <View android:id="@+id/dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="7dp" android:background="@drawable/dot"/>
+    <TextView android:id="@+id/tv_name" style="@style/Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:maxLines="1"/>
+    <TextView android:id="@+id/tv_pct" style="@style/Text.BodyBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textSize="13sp" android:textColor="@color/text_secondary"/>
+</LinearLayout>

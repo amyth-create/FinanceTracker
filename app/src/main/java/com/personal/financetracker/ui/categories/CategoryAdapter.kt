@@ -1,5 +1,6 @@
 package com.personal.financetracker.ui.categories
 
+import com.personal.financetracker.ui.common.groupBackground
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -29,6 +30,10 @@ class CategoryAdapter(
             b.btnDelete.setOnClickListener { onDelete(cat) }
             b.btnDelete.alpha = if (cat.isDefault) 0.25f else 1f
             b.root.setOnClickListener { onEdit(cat) }
+            // The list is one glass card, sliced by row
+            val pos = bindingAdapterPosition
+            b.root.groupBackground(pos == 0, pos == itemCount - 1)
+            b.divider.visible(pos < itemCount - 1)
         }
     }
 

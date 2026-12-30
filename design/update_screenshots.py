@@ -15,18 +15,17 @@ SRC = os.path.join(ROOT, "app", "build", "screenshots")
 OUT = os.path.join(ROOT, "docs", "screenshots")
 
 USED = [
-    "light_home", "light_home_2", "light_home_3", "light_add",
-    "light_activity", "light_activity_search",
-    "light_reports", "light_reports_2", "light_reports_3", "light_reports_4", "light_income", "light_sheet_category",
-    "light_cashflow", "light_cashflow_2", "light_cashflow_3",
-    "light_planned", "light_dialog_plan",
-    "light_settings", "light_categories", "light_dialog_category",
-    "dark_home", "dark_reports", "dark_cashflow_2", "dark_planned",
+    "home", "home_2", "home_3", "add",
+    "activity", "activity_search",
+    "reports", "reports_2", "reports_3", "reports_4", "income", "sheet_category",
+    "cashflow", "cashflow_2", "cashflow_3",
+    "planned", "dialog_plan",
+    "settings", "categories", "dialog_category",
 ]
 
 
 def trim_black_top(im):
-    """A bottom sheet is drawn in a full-height window; drop the empty black area above it."""
+    """A bottom sheet is drawn in a full-height window; drop the empty area above it (transparent, so black once flattened)."""
     px = im.convert("RGB").load()
     y = 0
     while y < im.height and px[im.width // 2, y] == (0, 0, 0):

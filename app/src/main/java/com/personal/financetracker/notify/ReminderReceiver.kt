@@ -30,7 +30,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val contentPi = android.app.PendingIntent.getActivity(context, id, openIntent, contentFlags)
 
         val notification = NotificationCompat.Builder(context, ReminderScheduler.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_planned)
+            .setSmallIcon(R.drawable.ic_nav_planned)
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)

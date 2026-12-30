@@ -1,31 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Screens fill the window; the navigation floats over them with the add button raised in the middle. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg">
+    android:background="@color/bg"
+    android:clipChildren="false">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
         android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph"/>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottom_nav"
+    <FrameLayout
+        android:id="@+id/nav_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bottom_nav_bg"
-        app:elevation="0dp"
-        app:labelVisibilityMode="labeled"
-        app:itemIconSize="0dp"
-        app:itemTextColor="@color/nav_item_color"
-        app:itemBackground="@drawable/nav_item_bg"
-        app:itemTextAppearanceActive="@style/NavLabel.Active"
-        app:itemTextAppearanceInactive="@style/NavLabel"
-        app:menu="@menu/bottom_nav_menu"/>
-</LinearLayout>
+        android:layout_height="82dp"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="14dp"
+        android:clipChildren="false">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottom_nav"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/nav_bg"
+            app:elevation="0dp"
+            app:labelVisibilityMode="labeled"
+            app:itemIconSize="23dp"
+            app:itemIconTint="@color/nav_item_color"
+            app:itemTextColor="@color/nav_item_color"
+            app:itemRippleColor="@color/transparent"
+            app:itemBackground="@null"
+            app:itemTextAppearanceActive="@style/NavLabel"
+            app:itemTextAppearanceInactive="@style/NavLabel"
+            app:menu="@menu/bottom_nav_menu"/>
+
+        <ImageButton
+            android:id="@+id/fab_add"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="top|center_horizontal"
+            android:background="@drawable/fab_bg"
+            android:src="@drawable/ic_add"
+            android:scaleType="centerInside"
+            android:padding="16dp"
+            app:tint="@color/white"
+            android:contentDescription="@string/add_transaction"/>
+    </FrameLayout>
+</FrameLayout>
