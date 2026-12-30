@@ -17,7 +17,12 @@ Built as a personal project with the help of Google Gemini; v2 redesign done wit
 
 Get the APK from the [latest release](https://github.com/amyth-create/FinanceTracker/releases/latest), copy it to an Android phone (Android 8.0 or later) and open it. Approve "install from unknown sources" if asked.
 
-Upgrading from v1.x: the phone will refuse to install v2.0 over it, because the two builds are signed with different keys. In the old app use **Export CSV**, uninstall it, install v2.0, then **Settings → Import CSV**.
+A release has two files:
+
+- `FinanceTracker-v2.1.apk` is the app.
+- `FinanceTracker-v2.1-side-by-side.apk` is the same app under its own package name, so it installs next to an older version instead of replacing it. It starts empty and keeps its own data.
+
+Upgrading from v2.0 or v1.x: the phone will refuse to install v2.1 over it, because the builds are signed with different keys. In the old app use **Export CSV**, uninstall it, install v2.1, then **Settings → Import CSV**. Planned payments are not in the CSV. To try v2.1 before giving up the old one, install the side-by-side file instead.
 
 ## Features
 
